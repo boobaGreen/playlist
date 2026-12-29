@@ -51,32 +51,6 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'italia', label: 'Italia' },
 ];
 
-function getTimeGreeting(): { eyebrow: string; line: string } {
-  const hour = new Date().getHours();
-  if (hour >= 6 && hour < 12) {
-    return {
-      eyebrow: 'Edizione del mattino · luce bassa e caffè',
-      line: 'Un posto calmo dove raccogliere le cose belle che ci mandiamo ogni giorno, tra ',
-    };
-  }
-  if (hour >= 12 && hour < 18) {
-    return {
-      eyebrow: 'Pomeriggio · sala aperta',
-      line: 'Una pausa lenta tra musica, scene di cinema e piccole scoperte da far crescere insieme — ',
-    };
-  }
-  if (hour >= 18 && hour < 23) {
-    return {
-      eyebrow: 'Proiezione serale · luci abbassate',
-      line: 'Abbassa le luci, versa qualcosa di buono: questa è la nostra stanza privata di ',
-    };
-  }
-  return {
-    eyebrow: 'Notturno da vinile · dopo mezzanotte',
-    line: 'Quando il resto del mondo dorme, restano le voci, i sassofoni e i fotogrammi di ',
-  };
-}
-
 export default function App() {
   const {
     state,
@@ -171,8 +145,6 @@ export default function App() {
     if (idx === -1) return pool[0];
     return pool[(idx + 1) % pool.length];
   }, [filteredVideos, videos, activeVideo]);
-
-  const greeting = useMemo(() => getTimeGreeting(), []);
 
   const selectVideo = useCallback(
     (id: string, scrollTop = false) => {
@@ -307,7 +279,9 @@ export default function App() {
                 Bia<em>&amp;</em>Me
               </h1>
               <p className="brand-sub">
-                <span>Sala d’Ascolto Privata</span>
+                <span>{playlist.count} clip</span>
+                <span>·</span>
+                <span>{formatTotalDuration(stats.totalSeconds)}</span>
                 <span>·</span>
                 <span>Aggiornata {formatTimeAgo(playlist.updatedAt)}</span>
               </p>
@@ -356,33 +330,6 @@ export default function App() {
             </button>
           </div>
         </header>
-
-        <section className="story-banner">
-          <div className="story-copy">
-            <span className="story-eyebrow">
-              <span className="story-dot" />
-              {greeting.eyebrow}
-            </span>
-            <p className="story-headline">
-              {greeting.line}
-              <em>cinema, vinile e piccole cose nostre.</em>
-            </p>
-          </div>
-          <div className="story-stats">
-            <div className="story-stat">
-              <strong>{playlist.count}</strong>
-              <span>frammenti</span>
-            </div>
-            <div className="story-stat">
-              <strong>{formatTotalDuration(stats.totalSeconds)}</strong>
-              <span>di viaggio</span>
-            </div>
-            <div className="story-stat">
-              <strong>{stats.favorites}</strong>
-              <span>nel cuore</span>
-            </div>
-          </div>
-        </section>
 
         <main className={`workspace ${theater ? 'is-theater' : ''}`}>
           <section className="hero-column">
@@ -641,10 +588,7 @@ export default function App() {
         <section className="gallery-section">
           <div className="gallery-head">
             <div>
-              <h2>L’archivio dei nostri fotogrammi</h2>
-              <p className="gallery-sub">
-                Ogni clip è un pezzo di casa, una scena imparata a memoria o una canzone trovata per caso.
-              </p>
+              <h2>Archivio</h2>
             </div>
             <div className="transport-group">
               <button
@@ -713,7 +657,7 @@ export default function App() {
         </section>
 
         <footer className="footer">
-          <span className="footer-story">Per Bia &amp; Me — un archivio vivo, da annaffiare piano.</span>
+          <span className="footer-story">Bia &amp; Me</span>
           <div className="footer-actions">
             <button type="button" className="btn btn-ghost" onClick={exportMemories}>
               <Download size={14} />
