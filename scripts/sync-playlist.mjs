@@ -112,10 +112,14 @@ async function fetchPlaylistPage() {
   if (!match) {
     throw new Error('Could not find ytInitialData in playlist page');
   }
+  const apiKey = (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1];
+  const clientVersion =
+    (html.match(/"INNERTUBE_CLIENT_VERSION":"([^"]+)"/) || [])[1] || '2.20261222.00.00';
+
   const data = JSON.parse(match[1]);
   const videos = [];
 
-  function walk(obj) {
+  function walkVideos(obj) {
     if (!obj || typeof obj !== 'object') return;
     if (obj.lockupViewModel) {
       const lv = obj.lockupViewModel;
@@ -166,10 +170,66 @@ async function fetchPlaylistPage() {
       }
       return;
     }
-    for (const v of Object.values(obj)) walk(v);
+    for (const v of Object.values(obj)) walkVideos(v);
   }
 
-  walk(data);
+  function findContinuations(obj, out = []) {
+    if (!obj || typeof obj !== 'object') return out;
+    if (obj.continuationCommand?.token) {
+      out.push(obj.continuationCommand.token);
+    }
+    if (obj.nextContinuationData?.continuation) {
+      out.push(obj.nextContinuationData.continuation);
+    }
+    for (const v of Object.values(obj)) findContinuations(v, out);
+    return out;
+  }
+
+  walkVideos(data);
+
+  // Fetch all remaining pages via YouTube's internal browse continuation endpoint
+  if (apiKey) {
+    const visited = new Set();
+    const queue = findContinuations(data);
+    let pages = 0;
+    const MAX_PAGES = 50;
+
+    while (queue.length > 0 && pages < MAX_PAGES) {
+      const token = queue.shift();
+      if (!token || visited.has(token)) continue;
+      visited.add(token);
+      pages++;
+
+      const browseRes = await fetch(`https://www.youtube.com/youtubei/v1/browse?key=${apiKey}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        },
+        body: JSON.stringify({
+          context: {
+            client: {
+              clientName: 'WEB',
+              clientVersion,
+              hl: 'en',
+              gl: 'US',
+            },
+          },
+          continuation: token,
+        }),
+      });
+      if (!browseRes.ok) continue;
+      const bData = await browseRes.json();
+      const before = videos.length;
+      walkVideos(bData);
+      if (videos.length > before) {
+        for (const nextToken of findContinuations(bData)) {
+          if (!visited.has(nextToken)) queue.push(nextToken);
+        }
+      }
+    }
+  }
 
   const seen = new Set();
   return videos.filter((v) => {
