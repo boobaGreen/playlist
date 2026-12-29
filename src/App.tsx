@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Disc3,
-  Download,
   ExternalLink,
   Film,
-  Heart,
   LayoutGrid,
   List,
   Maximize2,
@@ -16,19 +14,16 @@ import {
   SkipBack,
   SkipForward,
   Sun,
-  Upload,
 } from 'lucide-react';
 import { YouTubePlayer, type YouTubePlayerHandle } from './components/YouTubePlayer';
 import { useCoupleState } from './hooks/useCoupleState';
 import {
-  COUPLE_EMOJIS,
   type CatalogView,
   type Mood,
   type PlayerMode,
   type PlaylistData,
 } from './types';
 import {
-  EMOJI_MEANING,
   MOOD_META,
   formatTimeAgo,
   formatTotalDuration,
@@ -37,12 +32,11 @@ import {
 } from './utils/format';
 
 type SectionKey = 'video' | 'podcast';
-type FilterKey = 'all' | 'new' | 'favorites' | 'unwatched' | 'short' | 'long' | Mood;
+type FilterKey = 'all' | 'new' | 'unwatched' | 'short' | 'long' | Mood;
 
 const VIDEO_FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Tutti' },
   { key: 'new', label: '🌱 Nuovi' },
-  { key: 'favorites', label: 'Preferiti' },
   { key: 'unwatched', label: 'Da vedere' },
   { key: 'cinema', label: '📽️ Cinema' },
   { key: 'music', label: '🎧 Musica' },
@@ -55,25 +49,13 @@ const VIDEO_FILTERS: { key: FilterKey; label: string }[] = [
 const PODCAST_FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Tutti' },
   { key: 'new', label: '🌱 Nuovi' },
-  { key: 'favorites', label: 'Preferiti' },
   { key: 'unwatched', label: 'Da ascoltare' },
   { key: 'short', label: 'Sotto 30 min' },
   { key: 'long', label: 'Lunghi' },
 ];
 
 export default function App() {
-  const {
-    state,
-    toggleWatched,
-    toggleFavorite,
-    setEmoji,
-    setNote,
-    setLastVideoId,
-    toggleAutoplay,
-    toggleTheme,
-    exportMemories,
-    importMemories,
-  } = useCoupleState();
+  const { state, toggleWatched, setLastVideoId, toggleAutoplay, toggleTheme } = useCoupleState();
 
   const [videoPlaylist, setVideoPlaylist] = useState<PlaylistData | null>(null);
   const [podcastPlaylist, setPodcastPlaylist] = useState<PlaylistData | null>(null);
@@ -85,13 +67,15 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
-  const [playerMode, setPlayerMode] = useState<PlayerMode>('cinema');
+  const [playerMode, setPlayerMode] = useState<PlayerMode>(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return tab === 'podcast' ? 'vinyl' : 'cinema';
+  });
   const [theater, setTheater] = useState(false);
   const [catalogView, setCatalogView] = useState<CatalogView>('gallery');
   const [toast, setToast] = useState<string | null>(null);
 
   const playerRef = useRef<YouTubePlayerHandle | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -135,16 +119,14 @@ export default function App() {
   const filteredVideos = useMemo(() => {
     const q = search.trim().toLowerCase();
     return videos.filter((v) => {
-      const mem = state.memories[v.id];
+      const isWatched = !!state.watched[v.id];
       if (filter === 'new' && !isNewVideo(v.firstSeen)) return false;
-      if (filter === 'favorites' && !mem?.favorite) return false;
-      if (filter === 'unwatched' && mem?.watched) return false;
+      if (filter === 'unwatched' && isWatched) return false;
       if (filter === 'short' && (v.durationSeconds <= 0 || v.durationSeconds > 1800)) return false;
       if (filter === 'long' && v.durationSeconds <= 1800) return false;
       if (
         filter !== 'all' &&
         filter !== 'new' &&
-        filter !== 'favorites' &&
         filter !== 'unwatched' &&
         filter !== 'short' &&
         filter !== 'long' &&
@@ -153,13 +135,9 @@ export default function App() {
         return false;
       }
       if (!q) return true;
-      return (
-        v.title.toLowerCase().includes(q) ||
-        v.channel.toLowerCase().includes(q) ||
-        (mem?.note || '').toLowerCase().includes(q)
-      );
+      return v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
     });
-  }, [videos, filter, search, state.memories]);
+  }, [videos, filter, search, state.watched]);
 
   const switchSection = useCallback(
     (next: SectionKey) => {
@@ -171,8 +149,7 @@ export default function App() {
       setSearch('');
       const firstId = target.videos[0]?.id || null;
       setActiveId(firstId);
-      if (next === 'podcast') setPlayerMode('vinyl');
-      else setPlayerMode('cinema');
+      setPlayerMode(next === 'podcast' ? 'vinyl' : 'cinema');
       const url = new URL(window.location.href);
       if (next === 'podcast') url.searchParams.set('tab', 'podcast');
       else url.searchParams.delete('tab');
@@ -187,7 +164,7 @@ export default function App() {
     [videos, activeId]
   );
 
-  const activeMemory = activeVideo ? state.memories[activeVideo.id] || {} : {};
+  const isActiveWatched = activeVideo ? !!state.watched[activeVideo.id] : false;
 
   const nextVideo = useMemo(() => {
     const pool = filteredVideos.length > 1 ? filteredVideos : videos;
@@ -200,13 +177,13 @@ export default function App() {
   const selectVideo = useCallback(
     (id: string, scrollTop = false) => {
       setActiveId(id);
-      setLastVideoId(id);
+      if (section === 'video') setLastVideoId(id);
       const url = new URL(window.location.href);
       url.searchParams.set('v', id);
       window.history.replaceState({}, '', url);
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [setLastVideoId]
+    [section, setLastVideoId]
   );
 
   const goStep = useCallback(
@@ -230,11 +207,11 @@ export default function App() {
   }, [filteredVideos, videos, activeVideo, selectVideo, showToast]);
 
   const handleEnded = useCallback(() => {
-    if (activeVideo && !state.memories[activeVideo.id]?.watched) {
+    if (activeVideo && !state.watched[activeVideo.id]) {
       toggleWatched(activeVideo.id);
     }
     goStep(1);
-  }, [activeVideo, state.memories, toggleWatched, goStep]);
+  }, [activeVideo, state.watched, toggleWatched, goStep]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -262,32 +239,15 @@ export default function App() {
   const stats = useMemo(() => {
     const totalSeconds = videos.reduce((acc, v) => acc + (v.durationSeconds || 0), 0);
     let watched = 0;
-    let favorites = 0;
     for (const v of videos) {
-      const m = state.memories[v.id];
-      if (m?.watched) watched++;
-      if (m?.favorite) favorites++;
+      if (state.watched[v.id]) watched++;
     }
     return {
       totalSeconds,
       watched,
-      favorites,
       percent: videos.length ? Math.round((watched / videos.length) * 100) : 0,
     };
-  }, [videos, state.memories]);
-
-  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      await importMemories(file);
-      showToast('🌱 Ricordi importati con successo!');
-    } catch {
-      showToast('File JSON non valido');
-    } finally {
-      e.target.value = '';
-    }
-  };
+  }, [videos, state.watched]);
 
   if (loadError) {
     return (
@@ -447,14 +407,9 @@ export default function App() {
                     {isNewVideo(activeVideo.firstSeen) && (
                       <span className="badge badge-new">🌱 Appena aggiunto</span>
                     )}
-                    {activeMemory.watched && (
+                    {isActiveWatched && (
                       <span className="badge badge-watched">
-                        <Check size={12} /> Visto insieme
-                      </span>
-                    )}
-                    {activeMemory.emoji && (
-                      <span className="badge" title={EMOJI_MEANING[activeMemory.emoji]}>
-                        {activeMemory.emoji}
+                        <Check size={12} /> {section === 'podcast' ? 'Ascoltato' : 'Visto'}
                       </span>
                     )}
                     {section === 'video' &&
@@ -508,22 +463,18 @@ export default function App() {
                   <div className="transport-group">
                     <button
                       type="button"
-                      className={`btn ${activeMemory.favorite ? 'btn-sun' : ''}`}
-                      onClick={() => toggleFavorite(activeVideo.id)}
-                    >
-                      <Heart size={15} fill={activeMemory.favorite ? 'currentColor' : 'none'} />
-                      <span className="hide-sm">
-                        {activeMemory.favorite ? 'Nei preferiti' : 'Salva'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`btn ${activeMemory.watched ? 'btn-active' : ''}`}
+                      className={`btn ${isActiveWatched ? 'btn-active' : ''}`}
                       onClick={() => toggleWatched(activeVideo.id)}
                     >
                       <Check size={15} />
                       <span className="hide-sm">
-                        {activeMemory.watched ? 'Visto' : 'Segna visto'}
+                        {isActiveWatched
+                          ? section === 'podcast'
+                            ? 'Ascoltato'
+                            : 'Visto'
+                          : section === 'podcast'
+                            ? 'Segna ascoltato'
+                            : 'Segna visto'}
                       </span>
                     </button>
                   </div>
@@ -549,43 +500,6 @@ export default function App() {
                 )}
               </div>
             </article>
-
-            <section className="memory-card">
-              <div className="memory-head">
-                <div>
-                  <span className="memory-kicker">Note di copertina · busta interna</span>
-                  <h3 className="memory-title">Cosa ci ricorda questo momento?</h3>
-                </div>
-                <div className="emoji-picker" role="group" aria-label="Scegli un simbolo">
-                  {COUPLE_EMOJIS.map((em) => (
-                    <button
-                      key={em}
-                      type="button"
-                      className={`emoji-btn ${activeMemory.emoji === em ? 'selected' : ''}`}
-                      onClick={() => setEmoji(activeVideo.id, em)}
-                      title={EMOJI_MEANING[em]}
-                      aria-label={EMOJI_MEANING[em]}
-                    >
-                      {em}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <textarea
-                className="note-input"
-                placeholder="Scrivi qui una piccola memoria… dove eravamo, cosa ci ha fatto ridere, perché l’abbiamo salvato qui."
-                value={activeMemory.note || ''}
-                onChange={(e) => setNote(activeVideo.id, e.target.value)}
-              />
-              <div className="memory-foot">
-                <span>
-                  {activeMemory.emoji
-                    ? `${activeMemory.emoji} ${EMOJI_MEANING[activeMemory.emoji]}`
-                    : 'Scegli un simbolo qui sopra per dare un senso al ricordo'}
-                </span>
-                <span className="mono">Spazio · ← → · S · R · T</span>
-              </div>
-            </section>
           </section>
 
           <aside className="queue-panel">
@@ -601,8 +515,7 @@ export default function App() {
             <div className="progress-strip">
               <div className="progress-label">
                 <span>
-                  {stats.watched} {section === 'podcast' ? 'ascoltati' : 'visti'} ·{' '}
-                  {stats.favorites} ❤️
+                  {stats.watched} {section === 'podcast' ? 'ascoltati' : 'visti'}
                 </span>
                 <span className="mono">{stats.percent}%</span>
               </div>
@@ -616,7 +529,7 @@ export default function App() {
               <input
                 type="search"
                 className="search-input"
-                placeholder="Cerca titolo, artista o nota…"
+                placeholder="Cerca titolo o canale…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -638,11 +551,11 @@ export default function App() {
             <div className="queue-list">
               {filteredVideos.length === 0 ? (
                 <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '24px 12px' }}>
-                  Nessun frammento trovato con questo filtro 🌱
+                  Nessun elemento trovato con questo filtro.
                 </p>
               ) : (
                 filteredVideos.map((v) => {
-                  const mem = state.memories[v.id];
+                  const isWatched = !!state.watched[v.id];
                   const isActive = v.id === activeVideo.id;
                   return (
                     <button
@@ -659,9 +572,7 @@ export default function App() {
                       <div className="queue-info">
                         <span className="queue-item-title">{v.title}</span>
                         <span className="queue-item-meta">
-                          {mem?.favorite && '❤️'}
-                          {mem?.watched && '✓'}
-                          {mem?.emoji && <span>{mem.emoji}</span>}
+                          {isWatched && '✓'}
                           <span>{v.channel}</span>
                         </span>
                       </div>
@@ -707,7 +618,7 @@ export default function App() {
             }
           >
             {filteredVideos.map((v) => {
-              const mem = state.memories[v.id];
+              const isWatched = !!state.watched[v.id];
               const isActive = v.id === activeVideo.id;
               return (
                 <button
@@ -732,9 +643,7 @@ export default function App() {
                       </span>
                       <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
                         {isNewVideo(v.firstSeen) && <span>🌱</span>}
-                        {mem?.emoji && <span>{mem.emoji}</span>}
-                        {mem?.favorite && <span>❤️</span>}
-                        {mem?.watched && <span>✓</span>}
+                        {isWatched && <span>✓</span>}
                       </span>
                     </div>
                   </div>
@@ -747,25 +656,7 @@ export default function App() {
         <footer className="footer">
           <span className="footer-story">Bia &amp; Me</span>
           <div className="footer-actions">
-            <button type="button" className="btn btn-ghost" onClick={exportMemories}>
-              <Download size={14} />
-              <span>Esporta ricordi</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload size={14} />
-              <span>Importa</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json"
-              style={{ display: 'none' }}
-              onChange={handleImport}
-            />
+            <span className="mono hide-sm">Spazio · ← → · S · R · T</span>
             <a href={playlist.url} target="_blank" rel="noreferrer" className="btn btn-ghost">
               <ExternalLink size={14} />
               <span>Playlist YouTube</span>
