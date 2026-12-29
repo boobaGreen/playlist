@@ -36,9 +36,10 @@ import {
   isNewVideo,
 } from './utils/format';
 
-type FilterKey = 'all' | 'new' | 'favorites' | 'unwatched' | Mood;
+type SectionKey = 'video' | 'podcast';
+type FilterKey = 'all' | 'new' | 'favorites' | 'unwatched' | 'short' | 'long' | Mood;
 
-const FILTERS: { key: FilterKey; label: string }[] = [
+const VIDEO_FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'Tutti' },
   { key: 'new', label: '🌱 Nuovi' },
   { key: 'favorites', label: 'Preferiti' },
@@ -49,6 +50,15 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'jazz', label: 'Jazz' },
   { key: 'live', label: '☀️ Live' },
   { key: 'italia', label: 'Italia' },
+];
+
+const PODCAST_FILTERS: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: 'Tutti' },
+  { key: 'new', label: '🌱 Nuovi' },
+  { key: 'favorites', label: 'Preferiti' },
+  { key: 'unwatched', label: 'Da ascoltare' },
+  { key: 'short', label: 'Sotto 30 min' },
+  { key: 'long', label: 'Lunghi' },
 ];
 
 export default function App() {
@@ -65,7 +75,12 @@ export default function App() {
     importMemories,
   } = useCoupleState();
 
-  const [playlist, setPlaylist] = useState<PlaylistData | null>(null);
+  const [videoPlaylist, setVideoPlaylist] = useState<PlaylistData | null>(null);
+  const [podcastPlaylist, setPodcastPlaylist] = useState<PlaylistData | null>(null);
+  const [section, setSection] = useState<SectionKey>(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return tab === 'podcast' ? 'podcast' : 'video';
+  });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -86,23 +101,34 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch('./playlist.json')
-      .then((res) => {
+    Promise.all([
+      fetch('./playlist.json').then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<PlaylistData>;
-      })
-      .then((data) => {
-        setPlaylist(data);
-        const paramId = new URLSearchParams(window.location.search).get('v');
+      }),
+      fetch('./podcasts.json')
+        .then((res) => (res.ok ? (res.json() as Promise<PlaylistData>) : null))
+        .catch(() => null),
+    ])
+      .then(([vData, pData]) => {
+        setVideoPlaylist(vData);
+        setPodcastPlaylist(pData);
+        const params = new URLSearchParams(window.location.search);
+        const paramTab = params.get('tab') === 'podcast' && pData ? 'podcast' : 'video';
+        const paramId = params.get('v');
+        const activeList = paramTab === 'podcast' && pData ? pData : vData;
         const initial =
-          data.videos.find((v) => v.id === paramId) ||
-          data.videos.find((v) => v.id === state.lastVideoId) ||
-          data.videos[0];
+          activeList.videos.find((v) => v.id === paramId) ||
+          (paramTab === 'video' ? activeList.videos.find((v) => v.id === state.lastVideoId) : null) ||
+          activeList.videos[0];
         if (initial) setActiveId(initial.id);
       })
-      .catch(() => setLoadError('Non riesco a caricare playlist.json'));
+      .catch(() => setLoadError('Non riesco a caricare le playlist'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const playlist = section === 'podcast' && podcastPlaylist ? podcastPlaylist : videoPlaylist;
+  const filters = section === 'podcast' ? PODCAST_FILTERS : VIDEO_FILTERS;
 
   const videos = useMemo(() => playlist?.videos ?? [], [playlist]);
 
@@ -113,11 +139,15 @@ export default function App() {
       if (filter === 'new' && !isNewVideo(v.firstSeen)) return false;
       if (filter === 'favorites' && !mem?.favorite) return false;
       if (filter === 'unwatched' && mem?.watched) return false;
+      if (filter === 'short' && (v.durationSeconds <= 0 || v.durationSeconds > 1800)) return false;
+      if (filter === 'long' && v.durationSeconds <= 1800) return false;
       if (
         filter !== 'all' &&
         filter !== 'new' &&
         filter !== 'favorites' &&
         filter !== 'unwatched' &&
+        filter !== 'short' &&
+        filter !== 'long' &&
         !v.moods.includes(filter)
       ) {
         return false;
@@ -130,6 +160,27 @@ export default function App() {
       );
     });
   }, [videos, filter, search, state.memories]);
+
+  const switchSection = useCallback(
+    (next: SectionKey) => {
+      if (next === section) return;
+      const target = next === 'podcast' ? podcastPlaylist : videoPlaylist;
+      if (!target) return;
+      setSection(next);
+      setFilter('all');
+      setSearch('');
+      const firstId = target.videos[0]?.id || null;
+      setActiveId(firstId);
+      if (next === 'podcast') setPlayerMode('vinyl');
+      else setPlayerMode('cinema');
+      const url = new URL(window.location.href);
+      if (next === 'podcast') url.searchParams.set('tab', 'podcast');
+      else url.searchParams.delete('tab');
+      if (firstId) url.searchParams.set('v', firstId);
+      window.history.replaceState({}, '', url);
+    },
+    [section, podcastPlaylist, videoPlaylist]
+  );
 
   const activeVideo = useMemo(
     () => videos.find((v) => v.id === activeId) || videos[0] || null,
@@ -279,7 +330,9 @@ export default function App() {
                 Bia<em>&amp;</em>Me
               </h1>
               <p className="brand-sub">
-                <span>{playlist.count} clip</span>
+                <span>
+                  {playlist.count} {section === 'podcast' ? 'episodi' : 'clip'}
+                </span>
                 <span>·</span>
                 <span>{formatTotalDuration(stats.totalSeconds)}</span>
                 <span>·</span>
@@ -289,6 +342,31 @@ export default function App() {
           </div>
 
           <div className="topbar-actions">
+            {podcastPlaylist && (
+              <div className="section-switcher" role="tablist" aria-label="Scegli playlist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={section === 'video'}
+                  className={`switch-btn ${section === 'video' ? 'active' : ''}`}
+                  onClick={() => switchSection('video')}
+                >
+                  <span>📽️ Video</span>
+                  <span className="switch-count">{videoPlaylist?.count ?? 0}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={section === 'podcast'}
+                  className={`switch-btn ${section === 'podcast' ? 'active' : ''}`}
+                  onClick={() => switchSection('podcast')}
+                >
+                  <span>🎧 Podcast</span>
+                  <span className="switch-count">{podcastPlaylist.count}</span>
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               className="btn btn-sun"
@@ -337,11 +415,17 @@ export default function App() {
               <div className="reel-strip">
                 <span className="reel-strip-left">
                   <span className="reel-pill">
-                    {playerMode === 'vinyl' ? 'LATO A · GIRADISCHI' : 'BOBINA 01 · PROIEZIONE'}
+                    {section === 'podcast'
+                      ? 'PODCAST · ASCOLTO'
+                      : playerMode === 'vinyl'
+                        ? 'LATO A · GIRADISCHI'
+                        : 'BOBINA 01 · PROIEZIONE'}
                   </span>
                   <span>·</span>
                   <span>
-                    FOT. {String(activeVideo.position).padStart(3, '0')} / {playlist.count}
+                    {section === 'podcast' ? 'EP.' : 'FOT.'}{' '}
+                    {String(activeVideo.position).padStart(section === 'podcast' ? 2 : 3, '0')} /{' '}
+                    {playlist.count}
                   </span>
                 </span>
                 <span>{activeVideo.duration || 'LIVE'}</span>
@@ -373,12 +457,13 @@ export default function App() {
                         {activeMemory.emoji}
                       </span>
                     )}
-                    {activeVideo.moods.map((m) => (
-                      <span key={m} className="badge">
-                        {MOOD_META[m].emoji ? `${MOOD_META[m].emoji} ` : ''}
-                        {MOOD_META[m].label}
-                      </span>
-                    ))}
+                    {section === 'video' &&
+                      activeVideo.moods.map((m) => (
+                        <span key={m} className="badge">
+                          {MOOD_META[m].emoji ? `${MOOD_META[m].emoji} ` : ''}
+                          {MOOD_META[m].label}
+                        </span>
+                      ))}
                   </div>
                   <a
                     href={`https://www.youtube.com/watch?v=${activeVideo.id}&list=${playlist.playlistId}`}
@@ -505,7 +590,9 @@ export default function App() {
 
           <aside className="queue-panel">
             <div className="queue-header">
-              <h3 className="queue-title">Il nastro di oggi</h3>
+              <h3 className="queue-title">
+                {section === 'podcast' ? 'Episodi Podcast' : 'Il nastro di oggi'}
+              </h3>
               <span className="mono">
                 {filteredVideos.length} / {playlist.count}
               </span>
@@ -514,7 +601,8 @@ export default function App() {
             <div className="progress-strip">
               <div className="progress-label">
                 <span>
-                  {stats.watched} visti · {stats.favorites} ❤️
+                  {stats.watched} {section === 'podcast' ? 'ascoltati' : 'visti'} ·{' '}
+                  {stats.favorites} ❤️
                 </span>
                 <span className="mono">{stats.percent}%</span>
               </div>
@@ -535,7 +623,7 @@ export default function App() {
             </div>
 
             <div className="chips">
-              {FILTERS.map((f) => (
+              {filters.map((f) => (
                 <button
                   key={f.key}
                   type="button"

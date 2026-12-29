@@ -4,9 +4,21 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const OUT_FILE = path.join(ROOT, 'public', 'playlist.json');
-const PLAYLIST_ID = process.env.PLAYLIST_ID || 'PLclqyect1wW4';
-const PLAYLIST_URL = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
+
+const PLAYLISTS = [
+  {
+    id: process.env.PLAYLIST_ID || 'PLclqyect1wW4',
+    outFile: path.join(ROOT, 'public', 'playlist.json'),
+    fallbackTitle: 'Bia&Me',
+    kind: 'video',
+  },
+  {
+    id: process.env.PODCAST_PLAYLIST_ID || 'PLSrxG97z8ZCs',
+    outFile: path.join(ROOT, 'public', 'podcasts.json'),
+    fallbackTitle: 'Podcast Bia&Me',
+    kind: 'podcast',
+  },
+];
 
 function parseDurationSeconds(text = '') {
   const parts = text.split(':').map((n) => Number(n));
@@ -16,7 +28,8 @@ function parseDurationSeconds(text = '') {
   return parts[0] || 0;
 }
 
-function classifyMoods(title, author) {
+function classifyMoods(title, author, kind) {
+  if (kind === 'podcast') return ['music'];
   const hay = `${title} ${author}`.toLowerCase();
   const moods = new Set();
 
@@ -52,7 +65,14 @@ function classifyMoods(title, author) {
   if (liveKeywords.some((k) => hay.includes(k))) moods.add('live');
   if (italianKeywords.some((k) => hay.includes(k))) moods.add('italia');
 
-  if (!moods.has('cinema') || moods.has('jazz') || moods.has('live') || hay.includes('official') || hay.includes('vevo') || hay.includes('topic')) {
+  if (
+    !moods.has('cinema') ||
+    moods.has('jazz') ||
+    moods.has('live') ||
+    hay.includes('official') ||
+    hay.includes('vevo') ||
+    hay.includes('topic')
+  ) {
     moods.add('music');
   }
 
@@ -66,10 +86,10 @@ function cleanThumbnail(id, rawUrl) {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 }
 
-async function fetchRssMeta() {
+async function fetchRssMeta(playlistId, fallbackTitle) {
   try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${PLAYLIST_ID}`);
-    if (!res.ok) return { title: 'Bia&Me', author: 'Claudio & Bia', byId: new Map() };
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`);
+    if (!res.ok) return { title: fallbackTitle, author: '', byId: new Map() };
     const xml = await res.text();
     const decode = (s = '') =>
       s
@@ -78,7 +98,7 @@ async function fetchRssMeta() {
         .replace(/&#39;/g, "'")
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>');
-    const title = decode((xml.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || 'Bia&Me');
+    const title = decode((xml.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || fallbackTitle);
     const author = decode((xml.match(/<author>[\s\S]*?<name>([\s\S]*?)<\/name>/) || [])[1] || '');
     const byId = new Map();
     for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
@@ -91,12 +111,12 @@ async function fetchRssMeta() {
     }
     return { title, author, byId };
   } catch {
-    return { title: 'Bia&Me', author: '', byId: new Map() };
+    return { title: fallbackTitle, author: '', byId: new Map() };
   }
 }
 
-async function fetchPlaylistPage() {
-  const res = await fetch(PLAYLIST_URL, {
+async function fetchPlaylistPage(playlistUrl) {
+  const res = await fetch(playlistUrl, {
     headers: {
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -105,12 +125,12 @@ async function fetchPlaylistPage() {
     },
   });
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status} fetching playlist page`);
+    throw new Error(`HTTP ${res.status} fetching ${playlistUrl}`);
   }
   const html = await res.text();
   const match = html.match(/var ytInitialData = ({.*?});<\/script>/s);
   if (!match) {
-    throw new Error('Could not find ytInitialData in playlist page');
+    throw new Error(`Could not find ytInitialData in ${playlistUrl}`);
   }
   const apiKey = (html.match(/"INNERTUBE_API_KEY":"([^"]+)"/) || [])[1];
   const clientVersion =
@@ -175,19 +195,14 @@ async function fetchPlaylistPage() {
 
   function findContinuations(obj, out = []) {
     if (!obj || typeof obj !== 'object') return out;
-    if (obj.continuationCommand?.token) {
-      out.push(obj.continuationCommand.token);
-    }
-    if (obj.nextContinuationData?.continuation) {
-      out.push(obj.nextContinuationData.continuation);
-    }
+    if (obj.continuationCommand?.token) out.push(obj.continuationCommand.token);
+    if (obj.nextContinuationData?.continuation) out.push(obj.nextContinuationData.continuation);
     for (const v of Object.values(obj)) findContinuations(v, out);
     return out;
   }
 
   walkVideos(data);
 
-  // Fetch all remaining pages via YouTube's internal browse continuation endpoint
   if (apiKey) {
     const visited = new Set();
     const queue = findContinuations(data);
@@ -239,19 +254,23 @@ async function fetchPlaylistPage() {
   });
 }
 
-async function main() {
+async function syncOne(cfg) {
+  const url = `https://www.youtube.com/playlist?list=${cfg.id}`;
   let existing = { videos: [] };
   try {
-    existing = JSON.parse(await fs.readFile(OUT_FILE, 'utf8'));
+    existing = JSON.parse(await fs.readFile(cfg.outFile, 'utf8'));
   } catch {
     // First run
   }
   const existingById = new Map((existing.videos || []).map((v) => [v.id, v]));
   const now = new Date().toISOString();
 
-  const [rss, scraped] = await Promise.all([fetchRssMeta(), fetchPlaylistPage()]);
+  const [rss, scraped] = await Promise.all([
+    fetchRssMeta(cfg.id, cfg.fallbackTitle),
+    fetchPlaylistPage(url),
+  ]);
   if (!scraped.length) {
-    throw new Error('No videos parsed from playlist page; keeping existing playlist.json');
+    throw new Error(`No videos parsed from ${cfg.id}; keeping existing file`);
   }
 
   const videos = scraped.map((v, index) => {
@@ -260,7 +279,7 @@ async function main() {
     return {
       ...v,
       position: index + 1,
-      moods: classifyMoods(v.title, v.channel),
+      moods: classifyMoods(v.title, v.channel, cfg.kind),
       firstSeen: prev?.firstSeen || rssItem?.updated || now,
       publishedAt: rssItem?.published || prev?.publishedAt || '',
       views: rssItem?.views || prev?.views || 0,
@@ -268,17 +287,23 @@ async function main() {
   });
 
   const payload = {
-    playlistId: PLAYLIST_ID,
-    title: rss.title || 'Bia&Me',
-    url: PLAYLIST_URL,
+    playlistId: cfg.id,
+    title: rss.title || cfg.fallbackTitle,
+    url,
     updatedAt: now,
     count: videos.length,
     videos,
   };
 
-  await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });
-  await fs.writeFile(OUT_FILE, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`Synced ${videos.length} videos -> ${path.relative(ROOT, OUT_FILE)}`);
+  await fs.mkdir(path.dirname(cfg.outFile), { recursive: true });
+  await fs.writeFile(cfg.outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  console.log(`Synced ${videos.length} items -> ${path.relative(ROOT, cfg.outFile)}`);
+}
+
+async function main() {
+  for (const cfg of PLAYLISTS) {
+    await syncOne(cfg);
+  }
 }
 
 main().catch((err) => {

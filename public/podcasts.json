@@ -1,0 +1,111 @@
+{
+  "playlistId": "PLSrxG97z8ZCs",
+  "title": "Podcast Bia&Me",
+  "url": "https://www.youtube.com/playlist?list=PLSrxG97z8ZCs",
+  "updatedAt": "2026-12-29T15:42:08.576Z",
+  "count": 6,
+  "videos": [
+    {
+      "id": "iCvmsMzlF7o",
+      "title": "The Power of Vulnerability | Brené Brown | TED",
+      "channel": "TED",
+      "viewsText": "25M",
+      "uploadedText": "15y ago",
+      "duration": "20:50",
+      "durationSeconds": 1250,
+      "thumbnail": "https://i.ytimg.com/vi/iCvmsMzlF7o/hqdefault.jpg",
+      "position": 1,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-10-05T11:33:24+00:00",
+      "publishedAt": "2011-01-03T19:09:56+00:00",
+      "views": 25626573
+    },
+    {
+      "id": "9UfsMYCzwuQ",
+      "title": "Neuroscientist Who Studies Luck: These Small Habits Are Deciding Your Future! | Dr Tina Seelig",
+      "channel": "The Diary Of A CEO",
+      "viewsText": "3.9M",
+      "uploadedText": "3w ago",
+      "duration": "1:49:05",
+      "durationSeconds": 6545,
+      "thumbnail": "https://i.ytimg.com/vi/9UfsMYCzwuQ/hqdefault.jpg",
+      "position": 2,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-12-19T03:22:15+00:00",
+      "publishedAt": "2026-12-07T08:00:26+00:00",
+      "views": 3953332
+    },
+    {
+      "id": "kRMcimuuk0Q",
+      "title": "Love is a skill, not a feeling | Alain de Botton: Full Interview",
+      "channel": "Big Think",
+      "viewsText": "and 2 more",
+      "uploadedText": "1.9M",
+      "duration": "58:13",
+      "durationSeconds": 3493,
+      "thumbnail": "https://i.ytimg.com/vi/kRMcimuuk0Q/hqdefault.jpg",
+      "position": 3,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-12-19T02:54:29+00:00",
+      "publishedAt": "2026-02-27T14:01:15+00:00",
+      "views": 1988530
+    },
+    {
+      "id": "22_zSzhsjcw",
+      "title": "Parigi Chimica - Paris#01 - CURIUSS",
+      "channel": "CURIUSS",
+      "viewsText": "13K",
+      "uploadedText": "9mo ago",
+      "duration": "25:05",
+      "durationSeconds": 1505,
+      "thumbnail": "https://i.ytimg.com/vi/22_zSzhsjcw/hqdefault.jpg",
+      "position": 4,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-10-12T23:16:15+00:00",
+      "publishedAt": "2026-03-25T06:45:35+00:00",
+      "views": 13353
+    },
+    {
+      "id": "BJLCvKX7-KI",
+      "title": "Esther Perel: If You Think Dating is Broken, Watch This",
+      "channel": "Maria Sharapova and Esther Perel",
+      "viewsText": "137K",
+      "uploadedText": "1mo ago",
+      "duration": "1:01:16",
+      "durationSeconds": 3676,
+      "thumbnail": "https://i.ytimg.com/vi/BJLCvKX7-KI/hqdefault.jpg",
+      "position": 5,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-12-19T00:42:46+00:00",
+      "publishedAt": "2026-11-04T12:00:39+00:00",
+      "views": 137075
+    },
+    {
+      "id": "q-wymbhVvhQ",
+      "title": "Esther Perel says this is the \"fundamental midlife question\"",
+      "channel": "Wild Card with Rachel Martin and 2 more",
+      "viewsText": "196K",
+      "uploadedText": "2mo ago",
+      "duration": "57:46",
+      "durationSeconds": 3466,
+      "thumbnail": "https://i.ytimg.com/vi/q-wymbhVvhQ/hqdefault.jpg",
+      "position": 6,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-12-19T00:14:11+00:00",
+      "publishedAt": "2026-10-29T09:00:27+00:00",
+      "views": 196071
+    }
+  ]
+}
