@@ -1,12 +1,22 @@
-import type { Mood } from '../types';
+import type { CoupleEmoji, Mood } from '../types';
 
 export const MOOD_META: Record<Mood, { label: string; emoji: string }> = {
   cinema: { label: 'Cinema', emoji: '📽️' },
   music: { label: 'Musica', emoji: '🎧' },
   dance: { label: 'Danza', emoji: '🎈' },
-  jazz: { label: 'Jazz', emoji: '🎷' },
+  jazz: { label: 'Jazz', emoji: '' },
   live: { label: 'Live', emoji: '☀️' },
-  italia: { label: 'Italia', emoji: '🪴' },
+  italia: { label: 'Italia', emoji: '' },
+};
+
+export const EMOJI_MEANING: Record<CoupleEmoji, string> = {
+  '🪴': 'Casa — un nostro classico',
+  '🌱': 'Seme — appena scoperto',
+  '🎈': 'Leggerezza — ci fa sorridere',
+  '☀️': 'Luce — energia e calore',
+  '▶️': 'Da rivedere insieme',
+  '📽️': 'Scena di cinema',
+  '🎧': 'Da ascoltare ad occhi chiusi',
 };
 
 export function formatTotalDuration(totalSeconds: number): string {

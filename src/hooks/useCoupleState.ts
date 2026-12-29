@@ -2,27 +2,39 @@ import { useCallback, useEffect, useState } from 'react';
 import type { CoupleEmoji, CoupleState, ThemeMode, VideoMemory } from '../types';
 
 const STORAGE_KEY = 'bia-and-me:state:v1';
+const THEME_KEY = 'bia-and-me:theme:v2';
 
 const DEFAULT_STATE: CoupleState = {
   memories: {},
   lastVideoId: null,
   autoplay: true,
-  theme: 'sun',
+  theme: 'night',
 };
 
+function loadInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'sun' || saved === 'night') return saved;
+  } catch {
+    // ignore
+  }
+  return 'night';
+}
+
 function loadInitialState(): CoupleState {
+  const defaultTheme = loadInitialTheme();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_STATE;
+    if (!raw) return { ...DEFAULT_STATE, theme: defaultTheme };
     const parsed = JSON.parse(raw) as Partial<CoupleState>;
     return {
       memories: parsed.memories && typeof parsed.memories === 'object' ? parsed.memories : {},
       lastVideoId: typeof parsed.lastVideoId === 'string' ? parsed.lastVideoId : null,
       autoplay: typeof parsed.autoplay === 'boolean' ? parsed.autoplay : true,
-      theme: parsed.theme === 'night' ? 'night' : 'sun',
+      theme: defaultTheme,
     };
   } catch {
-    return DEFAULT_STATE;
+    return { ...DEFAULT_STATE, theme: defaultTheme };
   }
 }
 
@@ -32,6 +44,7 @@ export function useCoupleState() {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(THEME_KEY, state.theme);
     } catch {
       // Ignore storage quota issues
     }
@@ -39,6 +52,10 @@ export function useCoupleState() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = state.theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', state.theme === 'night' ? '#0e0c0a' : '#f7f1e5');
+    }
   }, [state.theme]);
 
   const updateMemory = useCallback((videoId: string, patch: Partial<VideoMemory>) => {
@@ -108,9 +125,12 @@ export function useCoupleState() {
     });
   }, []);
 
-  const setNote = useCallback((videoId: string, note: string) => {
-    updateMemory(videoId, { note });
-  }, [updateMemory]);
+  const setNote = useCallback(
+    (videoId: string, note: string) => {
+      updateMemory(videoId, { note });
+    },
+    [updateMemory]
+  );
 
   const setLastVideoId = useCallback((videoId: string) => {
     setState((prev) => (prev.lastVideoId === videoId ? prev : { ...prev, lastVideoId: videoId }));
