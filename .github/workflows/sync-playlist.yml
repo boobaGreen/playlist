@@ -1,0 +1,37 @@
+name: Sync Bia&Me Playlist
+
+on:
+  schedule:
+    # Runs every day at 07:00 UTC (08:00 / 09:00 Italy)
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync YouTube playlist
+        run: node scripts/sync-playlist.mjs
+
+      - name: Commit updated playlist.json if changed
+        run: |
+          if [ -n "$(git status --porcelain public/playlist.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/playlist.json
+            git commit -m "chore: sync Bia&Me playlist"
+            git push
+          else
+            echo "Playlist already up to date."
+          fi
