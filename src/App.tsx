@@ -27,6 +27,7 @@ import {
   MOOD_META,
   formatTimeAgo,
   formatTotalDuration,
+  getSpotifySearchUrl,
   hiResThumb,
   isNewVideo,
 } from './utils/format';
@@ -165,6 +166,11 @@ export default function App() {
   );
 
   const isActiveWatched = activeVideo ? !!state.watched[activeVideo.id] : false;
+
+  const spotifyUrl = useMemo(
+    () => (activeVideo ? getSpotifySearchUrl(activeVideo, section) : null),
+    [activeVideo, section]
+  );
 
   const nextVideo = useMemo(() => {
     const pool = filteredVideos.length > 1 ? filteredVideos : videos;
@@ -420,15 +426,34 @@ export default function App() {
                         </span>
                       ))}
                   </div>
-                  <a
-                    href={`https://www.youtube.com/watch?v=${activeVideo.id}&list=${playlist.playlistId}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mono"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
-                  >
-                    YouTube <ExternalLink size={12} />
-                  </a>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+                    {spotifyUrl && (
+                      <a
+                        href={spotifyUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mono"
+                        title="Cerca questo brano o episodio su Spotify"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          color: 'var(--sage)',
+                        }}
+                      >
+                        Spotify <ExternalLink size={12} />
+                      </a>
+                    )}
+                    <a
+                      href={`https://www.youtube.com/watch?v=${activeVideo.id}&list=${playlist.playlistId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mono"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                    >
+                      YouTube <ExternalLink size={12} />
+                    </a>
+                  </div>
                 </div>
 
                 <h2 className="now-title">{activeVideo.title}</h2>

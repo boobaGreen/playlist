@@ -35,3 +35,41 @@ export function isNewVideo(firstSeen: string, days = 14): boolean {
 export function hiResThumb(videoId: string, fallback: string): string {
   return fallback || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 }
+
+export function getSpotifySearchUrl(
+  video: { title: string; channel: string; moods: Mood[] },
+  section: 'video' | 'podcast'
+): string | null {
+  if (section === 'video') {
+    const isMusical =
+      video.moods.includes('music') ||
+      video.moods.includes('jazz') ||
+      video.moods.includes('live');
+    if (video.moods.includes('cinema') && !isMusical) {
+      return null;
+    }
+  }
+
+  let cleaned = video.title
+    .replace(/\([^)]*(official|video|audio|lyric|live|hd|4k|remaster|rare|acoustic|clip|ost|short film|full interview|ted)[^)]*\)/gi, ' ')
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\|.*$/g, ' ')
+    .replace(/\b(official music video|official video|official audio|videoclip|real 4k|hd|full scene|movieclips|sugarshack sessions)\b/gi, ' ')
+    .replace(/[-–—]{2,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) cleaned = video.title;
+
+  if (section === 'video' && !cleaned.includes('-') && video.channel) {
+    const cleanChannel = video.channel
+      .replace(/\s*-\s*topic$/i, '')
+      .replace(/vevo$/i, '')
+      .trim();
+    if (cleanChannel && !cleaned.toLowerCase().includes(cleanChannel.toLowerCase())) {
+      cleaned = `${cleaned} ${cleanChannel}`;
+    }
+  }
+
+  return `https://open.spotify.com/search/${encodeURIComponent(cleaned.trim())}`;
+}
