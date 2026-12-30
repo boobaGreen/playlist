@@ -273,6 +273,9 @@ async function syncOne(cfg) {
     throw new Error(`No videos parsed from ${cfg.id}; keeping existing file`);
   }
 
+  const isInitialSeed = !existing.videos || existing.videos.length === 0;
+  const baselineDate = '2020-01-01T00:00:00.000Z';
+
   const videos = scraped.map((v, index) => {
     const prev = existingById.get(v.id);
     const rssItem = rss.byId.get(v.id);
@@ -280,7 +283,7 @@ async function syncOne(cfg) {
       ...v,
       position: index + 1,
       moods: classifyMoods(v.title, v.channel, cfg.kind),
-      firstSeen: prev?.firstSeen || rssItem?.updated || now,
+      firstSeen: prev?.firstSeen || (isInitialSeed ? baselineDate : now),
       publishedAt: rssItem?.published || prev?.publishedAt || '',
       views: rssItem?.views || prev?.views || 0,
     };
