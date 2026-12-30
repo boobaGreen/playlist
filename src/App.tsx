@@ -9,6 +9,7 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  RefreshCw,
   Search,
   Shuffle,
   SkipBack,
@@ -17,12 +18,7 @@ import {
 } from 'lucide-react';
 import { YouTubePlayer, type YouTubePlayerHandle } from './components/YouTubePlayer';
 import { useCoupleState } from './hooks/useCoupleState';
-import {
-  type CatalogView,
-  type Mood,
-  type PlayerMode,
-  type PlaylistData,
-} from './types';
+import { type CatalogView, type Mood, type PlayerMode, type PlaylistData } from './types';
 import {
   MOOD_META,
   formatTimeAgo,
@@ -55,6 +51,32 @@ const PODCAST_FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'long', label: 'Lunghi' },
 ];
 
+function mergePlaylists(prev: PlaylistData | null, incoming: PlaylistData): {
+  merged: PlaylistData;
+  addedCount: number;
+} {
+  if (!prev) return { merged: incoming, addedCount: 0 };
+  const prevById = new Map(prev.videos.map((v) => [v.id, v]));
+  let addedCount = 0;
+  const videos = incoming.videos.map((v) => {
+    const old = prevById.get(v.id);
+    if (old) {
+      return {
+        ...v,
+        firstSeen: old.firstSeen || v.firstSeen,
+        publishedAt: old.publishedAt || v.publishedAt,
+        views: v.views || old.views,
+      };
+    }
+    addedCount++;
+    return v;
+  });
+  return {
+    merged: { ...incoming, videos },
+    addedCount,
+  };
+}
+
 export default function App() {
   const { state, toggleWatched, setLastVideoId, toggleAutoplay, toggleTheme } = useCoupleState();
 
@@ -73,7 +95,8 @@ export default function App() {
     return tab === 'podcast' ? 'vinyl' : 'cinema';
   });
   const [theater, setTheater] = useState(false);
-  const [catalogView, setCatalogView] = useState<CatalogView>('gallery');
+  const [catalogView, setCatalogView] = useState<CatalogView>('queue');
+  const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const playerRef = useRef<YouTubePlayerHandle | null>(null);
@@ -82,7 +105,7 @@ export default function App() {
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
   }, []);
 
   useEffect(() => {
@@ -118,7 +141,11 @@ export default function App() {
   const videos = useMemo(() => playlist?.videos ?? [], [playlist]);
 
   const filteredVideos = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const tokens = search
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     return videos.filter((v) => {
       const isWatched = !!state.watched[v.id];
       if (filter === 'new' && !isNewVideo(v.firstSeen)) return false;
@@ -135,10 +162,50 @@ export default function App() {
       ) {
         return false;
       }
-      if (!q) return true;
-      return v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q);
+      if (tokens.length === 0) return true;
+      const hay = `${v.title} ${v.channel}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
     });
   }, [videos, filter, search, state.watched]);
+
+  const handleForceSync = useCallback(async () => {
+    if (syncing) return;
+    setSyncing(true);
+    try {
+      const res = await fetch(`/api/sync?kind=${section}&t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const incoming = (await res.json()) as PlaylistData;
+      const current = section === 'podcast' ? podcastPlaylist : videoPlaylist;
+      const { merged, addedCount } = mergePlaylists(current, incoming);
+      if (section === 'podcast') setPodcastPlaylist(merged);
+      else setVideoPlaylist(merged);
+
+      if (addedCount > 0) {
+        showToast(
+          addedCount === 1
+            ? `🌱 1 nuovo elemento aggiunto (${merged.count} totali)`
+            : `🌱 ${addedCount} nuovi elementi aggiunti (${merged.count} totali)`
+        );
+      } else {
+        showToast(`Tutto aggiornato · ${merged.count} ${section === 'podcast' ? 'episodi' : 'clip'}`);
+      }
+    } catch {
+      // Fallback: refresh static JSON file if serverless endpoint is unavailable locally
+      try {
+        const file = section === 'podcast' ? './podcasts.json' : './playlist.json';
+        const res = await fetch(`${file}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('fallback failed');
+        const incoming = (await res.json()) as PlaylistData;
+        if (section === 'podcast') setPodcastPlaylist(incoming);
+        else setVideoPlaylist(incoming);
+        showToast(`Ricaricata lista salvata (${incoming.count})`);
+      } catch {
+        showToast('Impossibile sincronizzare da YouTube adesso');
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }, [syncing, section, podcastPlaylist, videoPlaylist, showToast]);
 
   const switchSection = useCallback(
     (next: SectionKey) => {
@@ -255,6 +322,8 @@ export default function App() {
     };
   }, [videos, state.watched]);
 
+  const isExpanded = theater || catalogView === 'gallery';
+
   if (loadError) {
     return (
       <div className="loading-screen">
@@ -335,6 +404,17 @@ export default function App() {
 
             <button
               type="button"
+              className="btn"
+              onClick={handleForceSync}
+              disabled={syncing}
+              title="Importa subito eventuali novità da YouTube"
+            >
+              <RefreshCw size={15} className={syncing ? 'spin' : ''} />
+              <span className="hide-sm">{syncing ? 'Sincronizzo…' : 'Aggiorna'}</span>
+            </button>
+
+            <button
+              type="button"
               className="btn btn-sun"
               onClick={surpriseMe}
               title="Scegli un video a caso (tasto S)"
@@ -375,7 +455,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className={`workspace ${theater ? 'is-theater' : ''}`}>
+        <main className={`workspace ${isExpanded ? 'is-theater' : ''}`}>
           <section className="hero-column">
             <article className="player-card">
               <div className="reel-strip">
@@ -527,14 +607,41 @@ export default function App() {
             </article>
           </section>
 
-          <aside className="queue-panel">
+          <aside className={`queue-panel ${catalogView === 'gallery' ? 'is-gallery' : ''}`}>
             <div className="queue-header">
-              <h3 className="queue-title">
-                {section === 'podcast' ? 'Episodi Podcast' : 'Il nastro di oggi'}
-              </h3>
-              <span className="mono">
-                {filteredVideos.length} / {playlist.count}
-              </span>
+              <div className="queue-header-left">
+                <h3 className="queue-title">
+                  {section === 'podcast' ? 'Episodi Podcast' : 'Playlist'}
+                </h3>
+                <span className="mono">
+                  {filteredVideos.length} / {playlist.count}
+                </span>
+              </div>
+
+              <div className="view-toggle" role="tablist" aria-label="Vista playlist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogView === 'queue'}
+                  className={`view-toggle-btn ${catalogView === 'queue' ? 'active' : ''}`}
+                  onClick={() => setCatalogView('queue')}
+                  title="Vista lista"
+                >
+                  <List size={14} />
+                  <span>Lista</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogView === 'gallery'}
+                  className={`view-toggle-btn ${catalogView === 'gallery' ? 'active' : ''}`}
+                  onClick={() => setCatalogView('gallery')}
+                  title="Vista griglia"
+                >
+                  <LayoutGrid size={14} />
+                  <span>Griglia</span>
+                </button>
+              </div>
             </div>
 
             <div className="progress-strip">
@@ -554,7 +661,7 @@ export default function App() {
               <input
                 type="search"
                 className="search-input"
-                placeholder="Cerca titolo o canale…"
+                placeholder="Cerca titolo o artista (es. carina arigliano)…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -573,110 +680,81 @@ export default function App() {
               ))}
             </div>
 
-            <div className="queue-list">
-              {filteredVideos.length === 0 ? (
-                <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '24px 12px' }}>
-                  Nessun elemento trovato con questo filtro.
-                </p>
-              ) : (
-                filteredVideos.map((v) => {
-                  const isWatched = !!state.watched[v.id];
-                  const isActive = v.id === activeVideo.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      className={`queue-item ${isActive ? 'active' : ''}`}
-                      onClick={() => selectVideo(v.id)}
-                    >
-                      <div className="queue-thumb">
-                        <img src={v.thumbnail} alt="" loading="lazy" />
-                        <span className="thumb-idx">{String(v.position).padStart(2, '0')}</span>
-                        {v.duration && <span className="thumb-duration">{v.duration}</span>}
-                      </div>
-                      <div className="queue-info">
-                        <span className="queue-item-title">{v.title}</span>
-                        <span className="queue-item-meta">
-                          {isWatched && '✓'}
-                          <span>{v.channel}</span>
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
+            {catalogView === 'queue' ? (
+              <div className="queue-list">
+                {filteredVideos.length === 0 ? (
+                  <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '24px 12px' }}>
+                    Nessun elemento trovato con questo filtro.
+                  </p>
+                ) : (
+                  filteredVideos.map((v) => {
+                    const isWatched = !!state.watched[v.id];
+                    const isActive = v.id === activeVideo.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        className={`queue-item ${isActive ? 'active' : ''}`}
+                        onClick={() => selectVideo(v.id)}
+                      >
+                        <div className="queue-thumb">
+                          <img src={v.thumbnail} alt="" loading="lazy" />
+                          <span className="thumb-idx">{String(v.position).padStart(2, '0')}</span>
+                          {v.duration && <span className="thumb-duration">{v.duration}</span>}
+                        </div>
+                        <div className="queue-info">
+                          <span className="queue-item-title">{v.title}</span>
+                          <span className="queue-item-meta">
+                            {isNewVideo(v.firstSeen) && <span>🌱</span>}
+                            {isWatched && '✓'}
+                            <span>{v.channel}</span>
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <div className="gallery-grid inline-gallery">
+                {filteredVideos.length === 0 ? (
+                  <p style={{ color: 'var(--ink-muted)', padding: '24px 4px' }}>
+                    Nessun elemento trovato con questo filtro.
+                  </p>
+                ) : (
+                  filteredVideos.map((v) => {
+                    const isWatched = !!state.watched[v.id];
+                    const isActive = v.id === activeVideo.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        className={`gallery-card ${isActive ? 'active' : ''}`}
+                        onClick={() => selectVideo(v.id, true)}
+                      >
+                        <div className="gallery-thumb">
+                          <img src={v.thumbnail} alt="" loading="lazy" />
+                          <span className="thumb-idx">#{String(v.position).padStart(2, '0')}</span>
+                          {v.duration && <span className="thumb-duration">{v.duration}</span>}
+                        </div>
+                        <div className="gallery-body">
+                          <h3 className="gallery-card-title">{v.title}</h3>
+                          <div className="gallery-card-foot">
+                            <span>{v.channel}</span>
+                            <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
+                              {isNewVideo(v.firstSeen) && <span>🌱</span>}
+                              {isWatched && <span>✓</span>}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </aside>
         </main>
-
-        <section className="gallery-section">
-          <div className="gallery-head">
-            <div>
-              <h2>Archivio</h2>
-            </div>
-            <div className="transport-group">
-              <button
-                type="button"
-                className={`btn ${catalogView === 'gallery' ? 'btn-active' : 'btn-ghost'}`}
-                onClick={() => setCatalogView('gallery')}
-              >
-                <LayoutGrid size={14} />
-                <span>Galleria</span>
-              </button>
-              <button
-                type="button"
-                className={`btn ${catalogView === 'queue' ? 'btn-active' : 'btn-ghost'}`}
-                onClick={() => setCatalogView('queue')}
-              >
-                <List size={14} />
-                <span>Compatta</span>
-              </button>
-            </div>
-          </div>
-
-          <div
-            className="gallery-grid"
-            style={
-              catalogView === 'queue'
-                ? { gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 10 }
-                : undefined
-            }
-          >
-            {filteredVideos.map((v) => {
-              const isWatched = !!state.watched[v.id];
-              const isActive = v.id === activeVideo.id;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  className={`gallery-card ${isActive ? 'active' : ''}`}
-                  onClick={() => selectVideo(v.id, true)}
-                >
-                  {catalogView === 'gallery' && (
-                    <div className="gallery-thumb">
-                      <img src={v.thumbnail} alt="" loading="lazy" />
-                      <span className="thumb-idx">#{String(v.position).padStart(2, '0')}</span>
-                      {v.duration && <span className="thumb-duration">{v.duration}</span>}
-                    </div>
-                  )}
-                  <div className="gallery-body">
-                    <h3 className="gallery-card-title">{v.title}</h3>
-                    <div className="gallery-card-foot">
-                      <span>
-                        {catalogView === 'queue' ? `#${String(v.position).padStart(2, '0')} · ` : ''}
-                        {v.channel}
-                      </span>
-                      <span style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
-                        {isNewVideo(v.firstSeen) && <span>🌱</span>}
-                        {isWatched && <span>✓</span>}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
 
         <footer className="footer">
           <span className="footer-story">Bia &amp; Me</span>
