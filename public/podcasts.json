@@ -2,7 +2,7 @@
   "playlistId": "PLSrxG97z8ZCs",
   "title": "Podcast Bia&Me",
   "url": "https://www.youtube.com/playlist?list=PLSrxG97z8ZCs",
-  "updatedAt": "2026-12-29T15:42:08.576Z",
+  "updatedAt": "2026-12-30T12:55:23.637Z",
   "count": 6,
   "videos": [
     {
@@ -20,7 +20,7 @@
       ],
       "firstSeen": "2026-10-05T11:33:24+00:00",
       "publishedAt": "2011-01-03T19:09:56+00:00",
-      "views": 25626573
+      "views": 25629990
     },
     {
       "id": "9UfsMYCzwuQ",
@@ -37,7 +37,7 @@
       ],
       "firstSeen": "2026-12-19T03:22:15+00:00",
       "publishedAt": "2026-12-07T08:00:26+00:00",
-      "views": 3953332
+      "views": 3984473
     },
     {
       "id": "kRMcimuuk0Q",
@@ -54,7 +54,7 @@
       ],
       "firstSeen": "2026-12-19T02:54:29+00:00",
       "publishedAt": "2026-02-27T14:01:15+00:00",
-      "views": 1988530
+      "views": 1992893
     },
     {
       "id": "22_zSzhsjcw",
@@ -71,7 +71,7 @@
       ],
       "firstSeen": "2026-10-12T23:16:15+00:00",
       "publishedAt": "2026-03-25T06:45:35+00:00",
-      "views": 13353
+      "views": 13358
     },
     {
       "id": "BJLCvKX7-KI",
@@ -88,13 +88,13 @@
       ],
       "firstSeen": "2026-12-19T00:42:46+00:00",
       "publishedAt": "2026-11-04T12:00:39+00:00",
-      "views": 137075
+      "views": 137365
     },
     {
       "id": "q-wymbhVvhQ",
       "title": "Esther Perel says this is the \"fundamental midlife question\"",
       "channel": "Wild Card with Rachel Martin and 2 more",
-      "viewsText": "196K",
+      "viewsText": "197K",
       "uploadedText": "2mo ago",
       "duration": "57:46",
       "durationSeconds": 3466,
@@ -105,7 +105,7 @@
       ],
       "firstSeen": "2026-12-19T00:14:11+00:00",
       "publishedAt": "2026-10-29T09:00:27+00:00",
-      "views": 196071
+      "views": 197129
     }
   ]
 }
