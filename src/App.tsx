@@ -327,7 +327,7 @@ export default function App() {
   if (loadError) {
     return (
       <div className="loading-screen">
-        <h1>Bia&amp;Me</h1>
+        <h1>Bia&amp;Clod</h1>
         <p>{loadError}</p>
       </div>
     );
@@ -336,7 +336,7 @@ export default function App() {
   if (!playlist || !activeVideo) {
     return (
       <div className="loading-screen">
-        <h1>Bia&amp;Me</h1>
+        <h1>Bia&amp;Clod</h1>
         <p>Prepariamo la sala d’ascolto.</p>
       </div>
     );
@@ -362,7 +362,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="brand-title">
-                Bia<em>&amp;</em>Me
+                Bia<em>&amp;</em>Clod
               </h1>
               <p className="brand-sub">
                 <span>
@@ -757,7 +757,7 @@ export default function App() {
         </main>
 
         <footer className="footer">
-          <span className="footer-story">Bia &amp; Me</span>
+          <span className="footer-story">Bia &amp; Clod</span>
           <div className="footer-actions">
             <span className="mono hide-sm">Spazio · ← → · S · R · T</span>
             <a href={playlist.url} target="_blank" rel="noreferrer" className="btn btn-ghost">
