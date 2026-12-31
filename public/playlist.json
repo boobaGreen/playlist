@@ -2,8 +2,8 @@
   "playlistId": "PLclqyect1wW4",
   "title": "Bia&Me",
   "url": "https://www.youtube.com/playlist?list=PLclqyect1wW4",
-  "updatedAt": "2026-12-31T08:16:26.961Z",
-  "count": 118,
+  "updatedAt": "2026-12-31T15:00:08.969Z",
+  "count": 114,
   "videos": [
     {
       "id": "NXIcB8NN2Pc",
@@ -21,7 +21,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2023-04-01T13:00:16+00:00",
-      "views": 835231
+      "views": 835509
     },
     {
       "id": "f0kktf8xRIA",
@@ -38,7 +38,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2019-06-29T12:20:28+00:00",
-      "views": 252594
+      "views": 252679
     },
     {
       "id": "DmBeEZ0XZFY",
@@ -56,7 +56,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-06-13T13:33:01+00:00",
-      "views": 211398
+      "views": 211821
     },
     {
       "id": "RKLW7SPdk-I",
@@ -74,7 +74,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2020-10-29T19:55:43+00:00",
-      "views": 121163
+      "views": 121208
     },
     {
       "id": "80pk9nYE4jU",
@@ -92,7 +92,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2016-05-06T07:00:01+00:00",
-      "views": 1446213
+      "views": 1446233
     },
     {
       "id": "QYVc4v1gfgg",
@@ -110,7 +110,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2023-02-25T14:00:25+00:00",
-      "views": 11737980
+      "views": 11740217
     },
     {
       "id": "xlKpXFnwOSA",
@@ -127,7 +127,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2007-09-02T21:01:18+00:00",
-      "views": 191425
+      "views": 191427
     },
     {
       "id": "0DflRty3nxo",
@@ -144,7 +144,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2012-02-03T12:54:58+00:00",
-      "views": 151491
+      "views": 151494
     },
     {
       "id": "YePdiXPyKSE",
@@ -179,7 +179,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2016-02-14T20:31:53+00:00",
-      "views": 178802
+      "views": 178812
     },
     {
       "id": "D3KuJ3neT8Q",
@@ -216,7 +216,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2021-09-08T15:59:51+00:00",
-      "views": 2308864
+      "views": 2309052
     },
     {
       "id": "iMFHUkGbWew",
@@ -271,7 +271,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2010-05-18T22:03:42+00:00",
-      "views": 228494
+      "views": 228514
     },
     {
       "id": "7FznWwWrOIQ",
@@ -502,24 +502,6 @@
       "views": 0
     },
     {
-      "id": "HjEJgPRDJ94",
-      "title": "L'Amour",
-      "channel": "Scisma - Topic",
-      "viewsText": "4.2K",
-      "uploadedText": "12y ago",
-      "duration": "3:54",
-      "durationSeconds": 234,
-      "thumbnail": "https://i.ytimg.com/vi/HjEJgPRDJ94/hqdefault.jpg",
-      "position": 29,
-      "moods": [
-        "italia",
-        "music"
-      ],
-      "firstSeen": "2026-12-31T08:16:26.961Z",
-      "publishedAt": "",
-      "views": 0
-    },
-    {
       "id": "YFHsPq7T2Gs",
       "title": "MEG - Parole Alate (live @ teatro Mascherini - Azzano 2018)",
       "channel": "MegOfficial",
@@ -528,7 +510,7 @@
       "duration": "4:50",
       "durationSeconds": 290,
       "thumbnail": "https://i.ytimg.com/vi/YFHsPq7T2Gs/hqdefault.jpg",
-      "position": 30,
+      "position": 29,
       "moods": [
         "live",
         "italia",
@@ -547,7 +529,7 @@
       "duration": "3:03",
       "durationSeconds": 183,
       "thumbnail": "https://i.ytimg.com/vi/VerK4zwMRQw/hqdefault.jpg",
-      "position": 31,
+      "position": 30,
       "moods": [
         "music"
       ],
@@ -564,7 +546,7 @@
       "duration": "4:06",
       "durationSeconds": 246,
       "thumbnail": "https://i.ytimg.com/vi/Ak4TQy2ChfI/hqdefault.jpg",
-      "position": 32,
+      "position": 31,
       "moods": [
         "music"
       ],
@@ -581,7 +563,7 @@
       "duration": "3:16",
       "durationSeconds": 196,
       "thumbnail": "https://i.ytimg.com/vi/qdbrIrFxas0/hqdefault.jpg",
-      "position": 33,
+      "position": 32,
       "moods": [
         "cinema"
       ],
@@ -598,7 +580,7 @@
       "duration": "5:15",
       "durationSeconds": 315,
       "thumbnail": "https://i.ytimg.com/vi/hsMT6geJQUQ/hqdefault.jpg",
-      "position": 34,
+      "position": 33,
       "moods": [
         "music"
       ],
@@ -615,7 +597,7 @@
       "duration": "3:41",
       "durationSeconds": 221,
       "thumbnail": "https://i.ytimg.com/vi/VxZAuC9SuGo/hqdefault.jpg",
-      "position": 35,
+      "position": 34,
       "moods": [
         "music"
       ],
@@ -632,7 +614,7 @@
       "duration": "4:59",
       "durationSeconds": 299,
       "thumbnail": "https://i.ytimg.com/vi/hs1sIgPzOT0/hqdefault.jpg",
-      "position": 36,
+      "position": 35,
       "moods": [
         "music"
       ],
@@ -649,7 +631,7 @@
       "duration": "1:20",
       "durationSeconds": 80,
       "thumbnail": "https://i.ytimg.com/vi/5oDz0xBZDiI/hqdefault.jpg",
-      "position": 37,
+      "position": 36,
       "moods": [
         "music"
       ],
@@ -666,7 +648,7 @@
       "duration": "6:27",
       "durationSeconds": 387,
       "thumbnail": "https://i.ytimg.com/vi/1Vxxn_YnLQ4/hqdefault.jpg",
-      "position": 38,
+      "position": 37,
       "moods": [
         "music"
       ],
@@ -683,7 +665,7 @@
       "duration": "2:13",
       "durationSeconds": 133,
       "thumbnail": "https://i.ytimg.com/vi/AWcy6zUe8Lk/hqdefault.jpg",
-      "position": 39,
+      "position": 38,
       "moods": [
         "music"
       ],
@@ -700,7 +682,7 @@
       "duration": "5:23",
       "durationSeconds": 323,
       "thumbnail": "https://i.ytimg.com/vi/xGq3dXEXgVI/hqdefault.jpg",
-      "position": 40,
+      "position": 39,
       "moods": [
         "music"
       ],
@@ -717,7 +699,7 @@
       "duration": "1:29",
       "durationSeconds": 89,
       "thumbnail": "https://i.ytimg.com/vi/u-Wq-bPqLAs/hqdefault.jpg",
-      "position": 41,
+      "position": 40,
       "moods": [
         "music"
       ],
@@ -734,7 +716,7 @@
       "duration": "4:30",
       "durationSeconds": 270,
       "thumbnail": "https://i.ytimg.com/vi/hWO4Jru9gBc/hqdefault.jpg",
-      "position": 42,
+      "position": 41,
       "moods": [
         "music"
       ],
@@ -751,7 +733,7 @@
       "duration": "4:19",
       "durationSeconds": 259,
       "thumbnail": "https://i.ytimg.com/vi/GoLJJRIWCLU/hqdefault.jpg",
-      "position": 43,
+      "position": 42,
       "moods": [
         "music"
       ],
@@ -768,7 +750,7 @@
       "duration": "15:46",
       "durationSeconds": 946,
       "thumbnail": "https://i.ytimg.com/vi/RJMQkye_YTw/hqdefault.jpg",
-      "position": 44,
+      "position": 43,
       "moods": [
         "jazz",
         "live",
@@ -787,7 +769,7 @@
       "duration": "4:22",
       "durationSeconds": 262,
       "thumbnail": "https://i.ytimg.com/vi/u7mP17IoUaA/hqdefault.jpg",
-      "position": 45,
+      "position": 44,
       "moods": [
         "music"
       ],
@@ -804,7 +786,7 @@
       "duration": "5:24",
       "durationSeconds": 324,
       "thumbnail": "https://i.ytimg.com/vi/2q5n2X5ARRA/hqdefault.jpg",
-      "position": 46,
+      "position": 45,
       "moods": [
         "live",
         "music"
@@ -822,7 +804,7 @@
       "duration": "4:31",
       "durationSeconds": 271,
       "thumbnail": "https://i.ytimg.com/vi/Hn1BapsppXM/hqdefault.jpg",
-      "position": 47,
+      "position": 46,
       "moods": [
         "live",
         "music"
@@ -840,7 +822,7 @@
       "duration": "4:02",
       "durationSeconds": 242,
       "thumbnail": "https://i.ytimg.com/vi/CTKelM1ojis/hqdefault.jpg",
-      "position": 48,
+      "position": 47,
       "moods": [
         "music"
       ],
@@ -857,7 +839,7 @@
       "duration": "4:56",
       "durationSeconds": 296,
       "thumbnail": "https://i.ytimg.com/vi/h9ezypI-yc4/hqdefault.jpg",
-      "position": 49,
+      "position": 48,
       "moods": [
         "music"
       ],
@@ -874,7 +856,7 @@
       "duration": "5:29",
       "durationSeconds": 329,
       "thumbnail": "https://i.ytimg.com/vi/g2AmYPyXoUQ/hqdefault.jpg",
-      "position": 50,
+      "position": 49,
       "moods": [
         "music"
       ],
@@ -891,7 +873,7 @@
       "duration": "5:03",
       "durationSeconds": 303,
       "thumbnail": "https://i.ytimg.com/vi/0vy1GLmG9BA/hqdefault.jpg",
-      "position": 51,
+      "position": 50,
       "moods": [
         "jazz",
         "music"
@@ -909,7 +891,7 @@
       "duration": "27:47",
       "durationSeconds": 1667,
       "thumbnail": "https://i.ytimg.com/vi/uwUt1fVLb3E/hqdefault.jpg",
-      "position": 52,
+      "position": 51,
       "moods": [
         "jazz",
         "live",
@@ -928,7 +910,7 @@
       "duration": "4:08",
       "durationSeconds": 248,
       "thumbnail": "https://i.ytimg.com/vi/L5jI9I03q8E/hqdefault.jpg",
-      "position": 53,
+      "position": 52,
       "moods": [
         "jazz",
         "music"
@@ -946,7 +928,7 @@
       "duration": "3:59",
       "durationSeconds": 239,
       "thumbnail": "https://i.ytimg.com/vi/adJdH0khLHs/hqdefault.jpg",
-      "position": 54,
+      "position": 53,
       "moods": [
         "italia",
         "music"
@@ -964,30 +946,11 @@
       "duration": "3:51",
       "durationSeconds": 231,
       "thumbnail": "https://i.ytimg.com/vi/of5zcQZGdb8/hqdefault.jpg",
-      "position": 55,
+      "position": 54,
       "moods": [
         "cinema"
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
-      "publishedAt": "",
-      "views": 0
-    },
-    {
-      "id": "kMsF2hamqas",
-      "title": "Carina",
-      "channel": "Nicola Arigliano - Topic",
-      "viewsText": "21K",
-      "uploadedText": "8y ago",
-      "duration": "3:18",
-      "durationSeconds": 198,
-      "thumbnail": "https://i.ytimg.com/vi/kMsF2hamqas/hqdefault.jpg",
-      "position": 56,
-      "moods": [
-        "jazz",
-        "italia",
-        "music"
-      ],
-      "firstSeen": "2026-12-31T08:16:26.961Z",
       "publishedAt": "",
       "views": 0
     },
@@ -1000,7 +963,7 @@
       "duration": "1:33",
       "durationSeconds": 93,
       "thumbnail": "https://i.ytimg.com/vi/g15gLj1-Eaw/hqdefault.jpg",
-      "position": 57,
+      "position": 55,
       "moods": [
         "cinema",
         "italia"
@@ -1018,7 +981,7 @@
       "duration": "3:51",
       "durationSeconds": 231,
       "thumbnail": "https://i.ytimg.com/vi/V9PVRfjEBTI/hqdefault.jpg",
-      "position": 58,
+      "position": 56,
       "moods": [
         "music"
       ],
@@ -1035,7 +998,7 @@
       "duration": "3:42",
       "durationSeconds": 222,
       "thumbnail": "https://i.ytimg.com/vi/5TB5Ca2eupQ/hqdefault.jpg",
-      "position": 59,
+      "position": 57,
       "moods": [
         "music"
       ],
@@ -1052,7 +1015,7 @@
       "duration": "3:33",
       "durationSeconds": 213,
       "thumbnail": "https://i.ytimg.com/vi/nn-RAItotmQ/hqdefault.jpg",
-      "position": 60,
+      "position": 58,
       "moods": [
         "italia",
         "music"
@@ -1070,7 +1033,7 @@
       "duration": "2:58",
       "durationSeconds": 178,
       "thumbnail": "https://i.ytimg.com/vi/4b-Hnf--XA8/hqdefault.jpg",
-      "position": 61,
+      "position": 59,
       "moods": [
         "jazz",
         "music"
@@ -1088,7 +1051,7 @@
       "duration": "3:51",
       "durationSeconds": 231,
       "thumbnail": "https://i.ytimg.com/vi/AXT00sWwuTQ/hqdefault.jpg",
-      "position": 62,
+      "position": 60,
       "moods": [
         "jazz",
         "music"
@@ -1106,7 +1069,7 @@
       "duration": "3:13",
       "durationSeconds": 193,
       "thumbnail": "https://i.ytimg.com/vi/vcseNcBgH5I/hqdefault.jpg",
-      "position": 63,
+      "position": 61,
       "moods": [
         "cinema"
       ],
@@ -1123,7 +1086,7 @@
       "duration": "3:44",
       "durationSeconds": 224,
       "thumbnail": "https://i.ytimg.com/vi/mcUza_wWCfA/hqdefault.jpg",
-      "position": 64,
+      "position": 62,
       "moods": [
         "music"
       ],
@@ -1140,7 +1103,7 @@
       "duration": "4:06",
       "durationSeconds": 246,
       "thumbnail": "https://i.ytimg.com/vi/cx2f5VUXXmI/hqdefault.jpg",
-      "position": 65,
+      "position": 63,
       "moods": [
         "italia",
         "music"
@@ -1158,7 +1121,7 @@
       "duration": "0:21",
       "durationSeconds": 21,
       "thumbnail": "https://i.ytimg.com/vi/nhtMDlUIBIg/hqdefault.jpg",
-      "position": 66,
+      "position": 64,
       "moods": [
         "cinema"
       ],
@@ -1175,7 +1138,7 @@
       "duration": "3:53",
       "durationSeconds": 233,
       "thumbnail": "https://i.ytimg.com/vi/vFEvzNe2rho/hqdefault.jpg",
-      "position": 67,
+      "position": 65,
       "moods": [
         "italia",
         "music"
@@ -1193,7 +1156,7 @@
       "duration": "3:37",
       "durationSeconds": 217,
       "thumbnail": "https://i.ytimg.com/vi/VtS_bU_9kpM/hqdefault.jpg",
-      "position": 68,
+      "position": 66,
       "moods": [
         "music"
       ],
@@ -1210,30 +1173,12 @@
       "duration": "1:45",
       "durationSeconds": 105,
       "thumbnail": "https://i.ytimg.com/vi/8eNm80IRxFU/hqdefault.jpg",
-      "position": 69,
+      "position": 67,
       "moods": [
         "italia",
         "music"
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
-      "publishedAt": "",
-      "views": 0
-    },
-    {
-      "id": "-W41s98hcTI",
-      "title": "Daniele Silvestri - Hold Me (videoclip)",
-      "channel": "Daniele Silvestri",
-      "viewsText": "226K",
-      "uploadedText": "13y ago",
-      "duration": "3:58",
-      "durationSeconds": 238,
-      "thumbnail": "https://i.ytimg.com/vi/-W41s98hcTI/hqdefault.jpg",
-      "position": 70,
-      "moods": [
-        "italia",
-        "music"
-      ],
-      "firstSeen": "2026-12-31T08:16:26.961Z",
       "publishedAt": "",
       "views": 0
     },
@@ -1246,7 +1191,7 @@
       "duration": "5:21",
       "durationSeconds": 321,
       "thumbnail": "https://i.ytimg.com/vi/oHSRSlKhMHM/hqdefault.jpg",
-      "position": 71,
+      "position": 68,
       "moods": [
         "live",
         "music"
@@ -1264,7 +1209,7 @@
       "duration": "3:31",
       "durationSeconds": 211,
       "thumbnail": "https://i.ytimg.com/vi/VppuD1St8Ec/hqdefault.jpg",
-      "position": 72,
+      "position": 69,
       "moods": [
         "cinema"
       ],
@@ -1281,7 +1226,7 @@
       "duration": "4:52",
       "durationSeconds": 292,
       "thumbnail": "https://i.ytimg.com/vi/EwmpzQ_Opzw/hqdefault.jpg",
-      "position": 73,
+      "position": 70,
       "moods": [
         "italia",
         "music"
@@ -1294,12 +1239,12 @@
       "id": "VzyE8WYHbiU",
       "title": "Durand Jones & The Indications - Sea Gets Hotter (Official Live Video)",
       "channel": "Sugarshack Sessions",
-      "viewsText": "194K",
+      "viewsText": "195K",
       "uploadedText": "6y ago",
       "duration": "3:50",
       "durationSeconds": 230,
       "thumbnail": "https://i.ytimg.com/vi/VzyE8WYHbiU/hqdefault.jpg",
-      "position": 74,
+      "position": 71,
       "moods": [
         "jazz",
         "live",
@@ -1318,7 +1263,7 @@
       "duration": "1:12",
       "durationSeconds": 72,
       "thumbnail": "https://i.ytimg.com/vi/8cwpcH2Ta9E/hqdefault.jpg",
-      "position": 75,
+      "position": 72,
       "moods": [
         "italia",
         "music"
@@ -1336,7 +1281,7 @@
       "duration": "4:12",
       "durationSeconds": 252,
       "thumbnail": "https://i.ytimg.com/vi/NUnXxh5U25Y/hqdefault.jpg",
-      "position": 76,
+      "position": 73,
       "moods": [
         "music"
       ],
@@ -1353,7 +1298,7 @@
       "duration": "3:18",
       "durationSeconds": 198,
       "thumbnail": "https://i.ytimg.com/vi/y9_ZmCzRkac/hqdefault.jpg",
-      "position": 77,
+      "position": 74,
       "moods": [
         "jazz",
         "music"
@@ -1371,7 +1316,7 @@
       "duration": "3:32",
       "durationSeconds": 212,
       "thumbnail": "https://i.ytimg.com/vi/h5nhyFFSweU/hqdefault.jpg",
-      "position": 78,
+      "position": 75,
       "moods": [
         "cinema"
       ],
@@ -1388,7 +1333,7 @@
       "duration": "2:42",
       "durationSeconds": 162,
       "thumbnail": "https://i.ytimg.com/vi/LSgQF-tVKTY/hqdefault.jpg",
-      "position": 79,
+      "position": 76,
       "moods": [
         "cinema"
       ],
@@ -1405,7 +1350,7 @@
       "duration": "4:19",
       "durationSeconds": 259,
       "thumbnail": "https://i.ytimg.com/vi/NOG3eus4ZSo/hqdefault.jpg",
-      "position": 80,
+      "position": 77,
       "moods": [
         "music"
       ],
@@ -1422,7 +1367,7 @@
       "duration": "2:44",
       "durationSeconds": 164,
       "thumbnail": "https://i.ytimg.com/vi/xGcPw3nVLEI/hqdefault.jpg",
-      "position": 81,
+      "position": 78,
       "moods": [
         "italia",
         "music"
@@ -1440,7 +1385,7 @@
       "duration": "4:32",
       "durationSeconds": 272,
       "thumbnail": "https://i.ytimg.com/vi/S86zNlOcJLs/hqdefault.jpg",
-      "position": 82,
+      "position": 79,
       "moods": [
         "cinema",
         "italia"
@@ -1458,7 +1403,7 @@
       "duration": "3:16",
       "durationSeconds": 196,
       "thumbnail": "https://i.ytimg.com/vi/TlAii5OJ_Pc/hqdefault.jpg",
-      "position": 83,
+      "position": 80,
       "moods": [
         "cinema"
       ],
@@ -1475,7 +1420,7 @@
       "duration": "4:13",
       "durationSeconds": 253,
       "thumbnail": "https://i.ytimg.com/vi/6H9XkqlBQ0c/hqdefault.jpg",
-      "position": 84,
+      "position": 81,
       "moods": [
         "music"
       ],
@@ -1492,7 +1437,7 @@
       "duration": "3:21",
       "durationSeconds": 201,
       "thumbnail": "https://i.ytimg.com/vi/erG5rgNYSdk/hqdefault.jpg",
-      "position": 85,
+      "position": 82,
       "moods": [
         "music"
       ],
@@ -1509,7 +1454,7 @@
       "duration": "3:23",
       "durationSeconds": 203,
       "thumbnail": "https://i.ytimg.com/vi/dDstq54H4yc/hqdefault.jpg",
-      "position": 86,
+      "position": 83,
       "moods": [
         "music"
       ],
@@ -1526,7 +1471,7 @@
       "duration": "20:48",
       "durationSeconds": 1248,
       "thumbnail": "https://i.ytimg.com/vi/ehYM_cg2DHI/hqdefault.jpg",
-      "position": 87,
+      "position": 84,
       "moods": [
         "jazz",
         "live",
@@ -1545,7 +1490,7 @@
       "duration": "3:34",
       "durationSeconds": 214,
       "thumbnail": "https://i.ytimg.com/vi/wBavrE3as4M/hqdefault.jpg",
-      "position": 88,
+      "position": 85,
       "moods": [
         "music"
       ],
@@ -1562,7 +1507,7 @@
       "duration": "3:44",
       "durationSeconds": 224,
       "thumbnail": "https://i.ytimg.com/vi/mmEzW7aS1dA/hqdefault.jpg",
-      "position": 89,
+      "position": 86,
       "moods": [
         "music"
       ],
@@ -1579,7 +1524,7 @@
       "duration": "3:54",
       "durationSeconds": 234,
       "thumbnail": "https://i.ytimg.com/vi/bD3VvuRY4vM/hqdefault.jpg",
-      "position": 90,
+      "position": 87,
       "moods": [
         "jazz",
         "live",
@@ -1598,7 +1543,7 @@
       "duration": "3:25",
       "durationSeconds": 205,
       "thumbnail": "https://i.ytimg.com/vi/KifcI3-lnog/hqdefault.jpg",
-      "position": 91,
+      "position": 88,
       "moods": [
         "italia",
         "music"
@@ -1616,7 +1561,7 @@
       "duration": "2:24",
       "durationSeconds": 144,
       "thumbnail": "https://i.ytimg.com/vi/_PoQOf6KEBI/hqdefault.jpg",
-      "position": 92,
+      "position": 89,
       "moods": [
         "italia",
         "music"
@@ -1634,7 +1579,7 @@
       "duration": "3:48",
       "durationSeconds": 228,
       "thumbnail": "https://i.ytimg.com/vi/HivQqTtiHVw/hqdefault.jpg",
-      "position": 93,
+      "position": 90,
       "moods": [
         "music"
       ],
@@ -1651,7 +1596,7 @@
       "duration": "4:00",
       "durationSeconds": 240,
       "thumbnail": "https://i.ytimg.com/vi/xpowvULIJqY/hqdefault.jpg",
-      "position": 94,
+      "position": 91,
       "moods": [
         "italia",
         "music"
@@ -1669,7 +1614,7 @@
       "duration": "2:30",
       "durationSeconds": 150,
       "thumbnail": "https://i.ytimg.com/vi/DJL8iMd8kXs/hqdefault.jpg",
-      "position": 95,
+      "position": 92,
       "moods": [
         "italia",
         "music"
@@ -1687,7 +1632,7 @@
       "duration": "6:36",
       "durationSeconds": 396,
       "thumbnail": "https://i.ytimg.com/vi/_wV_1Dz8wC0/hqdefault.jpg",
-      "position": 96,
+      "position": 93,
       "moods": [
         "jazz",
         "live",
@@ -1706,7 +1651,7 @@
       "duration": "5:30",
       "durationSeconds": 330,
       "thumbnail": "https://i.ytimg.com/vi/W0vCddpZ3WI/hqdefault.jpg",
-      "position": 97,
+      "position": 94,
       "moods": [
         "music"
       ],
@@ -1723,7 +1668,7 @@
       "duration": "4:04",
       "durationSeconds": 244,
       "thumbnail": "https://i.ytimg.com/vi/pLBLpPjzWNs/hqdefault.jpg",
-      "position": 98,
+      "position": 95,
       "moods": [
         "italia",
         "music"
@@ -1741,7 +1686,7 @@
       "duration": "4:48",
       "durationSeconds": 288,
       "thumbnail": "https://i.ytimg.com/vi/vc6y20Yss1E/hqdefault.jpg",
-      "position": 99,
+      "position": 96,
       "moods": [
         "cinema"
       ],
@@ -1758,7 +1703,7 @@
       "duration": "3:44",
       "durationSeconds": 224,
       "thumbnail": "https://i.ytimg.com/vi/Z3mZfb9NTgM/hqdefault.jpg",
-      "position": 100,
+      "position": 97,
       "moods": [
         "live",
         "music"
@@ -1771,12 +1716,12 @@
       "id": "2kJMusKZsJM",
       "title": "Daniele Silvestri - Banalità (Live)",
       "channel": "Daniele Silvestri",
-      "viewsText": "268K views",
-      "uploadedText": "13 years ago",
+      "viewsText": "268K",
+      "uploadedText": "13y ago",
       "duration": "4:39",
       "durationSeconds": 279,
       "thumbnail": "https://i.ytimg.com/vi/2kJMusKZsJM/hqdefault.jpg",
-      "position": 101,
+      "position": 98,
       "moods": [
         "live",
         "italia",
@@ -1790,12 +1735,12 @@
       "id": "VKCghCN7Ypg",
       "title": "bill withers lovely day",
       "channel": "GreenfieldBlogs",
-      "viewsText": "501K views",
-      "uploadedText": "17 years ago",
+      "viewsText": "501K",
+      "uploadedText": "17y ago",
       "duration": "3:23",
       "durationSeconds": 203,
       "thumbnail": "https://i.ytimg.com/vi/VKCghCN7Ypg/hqdefault.jpg",
-      "position": 102,
+      "position": 99,
       "moods": [
         "music"
       ],
@@ -1804,32 +1749,15 @@
       "views": 0
     },
     {
-      "id": "ac94WvNmRsM",
-      "title": "Subsonica - Incantevole",
-      "channel": "subsonica",
-      "viewsText": "8.1M views",
-      "uploadedText": "16 years ago",
-      "duration": "3:58",
-      "durationSeconds": 238,
-      "thumbnail": "https://i.ytimg.com/vi/ac94WvNmRsM/hqdefault.jpg",
-      "position": 103,
-      "moods": [
-        "music"
-      ],
-      "firstSeen": "2026-12-31T08:16:26.961Z",
-      "publishedAt": "",
-      "views": 0
-    },
-    {
       "id": "p4IIsNzQmSQ",
       "title": "Coraggio",
       "channel": "Lorenzo Jovanotti Cherubini",
-      "viewsText": "2.5K views",
-      "uploadedText": "7 years ago",
+      "viewsText": "2.5K",
+      "uploadedText": "7y ago",
       "duration": "4:19",
       "durationSeconds": 259,
       "thumbnail": "https://i.ytimg.com/vi/p4IIsNzQmSQ/hqdefault.jpg",
-      "position": 104,
+      "position": 100,
       "moods": [
         "music"
       ],
@@ -1846,7 +1774,7 @@
       "duration": "4:58",
       "durationSeconds": 298,
       "thumbnail": "https://i.ytimg.com/vi/oRI7GcEAHCE/hqdefault.jpg",
-      "position": 105,
+      "position": 101,
       "moods": [
         "music"
       ],
@@ -1863,7 +1791,7 @@
       "duration": "4:53",
       "durationSeconds": 293,
       "thumbnail": "https://i.ytimg.com/vi/-0YU9bE7I4k/hqdefault.jpg",
-      "position": 106,
+      "position": 102,
       "moods": [
         "italia",
         "music"
@@ -1881,7 +1809,7 @@
       "duration": "3:21",
       "durationSeconds": 201,
       "thumbnail": "https://i.ytimg.com/vi/FX7jwgnMj5o/hqdefault.jpg",
-      "position": 107,
+      "position": 103,
       "moods": [
         "music"
       ],
@@ -1898,7 +1826,7 @@
       "duration": "2:06",
       "durationSeconds": 126,
       "thumbnail": "https://i.ytimg.com/vi/5U4w11yLB50/hqdefault.jpg",
-      "position": 108,
+      "position": 104,
       "moods": [
         "cinema"
       ],
@@ -1915,7 +1843,7 @@
       "duration": "2:52",
       "durationSeconds": 172,
       "thumbnail": "https://i.ytimg.com/vi/ZdJ5e70Q8mw/hqdefault.jpg",
-      "position": 109,
+      "position": 105,
       "moods": [
         "music"
       ],
@@ -1932,7 +1860,7 @@
       "duration": "3:19",
       "durationSeconds": 199,
       "thumbnail": "https://i.ytimg.com/vi/AuEv942wOZs/hqdefault.jpg",
-      "position": 110,
+      "position": 106,
       "moods": [
         "music"
       ],
@@ -1949,7 +1877,7 @@
       "duration": "20:33",
       "durationSeconds": 1233,
       "thumbnail": "https://i.ytimg.com/vi/-4J-f5lkCLo/hqdefault.jpg",
-      "position": 111,
+      "position": 107,
       "moods": [
         "jazz",
         "live",
@@ -1968,28 +1896,11 @@
       "duration": "3:51",
       "durationSeconds": 231,
       "thumbnail": "https://i.ytimg.com/vi/XJOm-IlK0yI/hqdefault.jpg",
-      "position": 112,
+      "position": 108,
       "moods": [
         "music"
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
-      "publishedAt": "",
-      "views": 0
-    },
-    {
-      "id": "nc_5XL6ae4I",
-      "title": "Jean-Yves Thibaudet - Marianelli: Dawn (From \"Pride & Prejudice\" Soundtrack)",
-      "channel": "Jean-Yves Thibaudet",
-      "viewsText": "1.6M views",
-      "uploadedText": "6 years ago",
-      "duration": "2:39",
-      "durationSeconds": 159,
-      "thumbnail": "https://i.ytimg.com/vi/nc_5XL6ae4I/hqdefault.jpg",
-      "position": 113,
-      "moods": [
-        "music"
-      ],
-      "firstSeen": "2026-12-31T08:16:26.961Z",
       "publishedAt": "",
       "views": 0
     },
@@ -2002,7 +1913,7 @@
       "duration": "3:09",
       "durationSeconds": 189,
       "thumbnail": "https://i.ytimg.com/vi/7YcmhmSYNnw/hqdefault.jpg",
-      "position": 114,
+      "position": 109,
       "moods": [
         "music"
       ],
@@ -2019,7 +1930,7 @@
       "duration": "2:21",
       "durationSeconds": 141,
       "thumbnail": "https://i.ytimg.com/vi/EWqDLMdA_6Y/hqdefault.jpg",
-      "position": 115,
+      "position": 110,
       "moods": [
         "music"
       ],
@@ -2036,7 +1947,7 @@
       "duration": "2:48",
       "durationSeconds": 168,
       "thumbnail": "https://i.ytimg.com/vi/xvHyRptKpZ0/hqdefault.jpg",
-      "position": 116,
+      "position": 111,
       "moods": [
         "music"
       ],
@@ -2053,7 +1964,7 @@
       "duration": "4:55",
       "durationSeconds": 295,
       "thumbnail": "https://i.ytimg.com/vi/x6MXmGM99co/hqdefault.jpg",
-      "position": 117,
+      "position": 112,
       "moods": [
         "cinema"
       ],
@@ -2070,11 +1981,28 @@
       "duration": "4:09",
       "durationSeconds": 249,
       "thumbnail": "https://i.ytimg.com/vi/UgFQO8HZtQE/hqdefault.jpg",
-      "position": 118,
+      "position": 113,
       "moods": [
         "music"
       ],
       "firstSeen": "2026-12-31T08:16:26.961Z",
+      "publishedAt": "",
+      "views": 0
+    },
+    {
+      "id": "7n9Wz_IP3Hg",
+      "title": "Voglio fare l'amore con te..",
+      "channel": "LIFEDRAGONFLY",
+      "viewsText": "191K views",
+      "uploadedText": "15 years ago",
+      "duration": "0:35",
+      "durationSeconds": 35,
+      "thumbnail": "https://i.ytimg.com/vi/7n9Wz_IP3Hg/hqdefault.jpg",
+      "position": 114,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2026-12-31T15:00:08.969Z",
       "publishedAt": "",
       "views": 0
     }
