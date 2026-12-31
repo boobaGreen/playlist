@@ -5,6 +5,14 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 
 La versione corrente è definita in [`package.json`](./package.json) (unica fonte di verità) ed è visibile direttamente nell'interfaccia dell'app accanto al titolo **Bia&Clod** e nel footer.
 
+## [1.1.2] — 2026-12-31
+
+### Risolto
+- **Recuperati 5 brani italiani geobloccati fuori dall'Italia (inclusa *Carina* di Nicola Arigliano)**: YouTube nascondeva alcuni brani (es. *Carina*, *L'Amour*, *Hold Me*) quando la sync girava su server USA (GitHub Actions / Vercel), mostrando 113 brani invece di **118**.
+  - Ri-sincronizzato `public/playlist.json` da IP Italia (**118 brani**).
+  - Reso conservativo `mergePlaylists()` in `src/App.tsx`: l'auto-sync non elimina più i brani geobloccati già presenti nella baseline.
+  - Configurato `vercel.json` sulla regione **Milano (`mxp1`)** e `hl: 'it' / gl: 'IT'` in `api/sync.js`.
+
 ## [1.1.1] — 2026-12-31
 
 ### Modificato

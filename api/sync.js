@@ -82,7 +82,7 @@ async function fetchPlaylistPage(playlistUrl) {
     headers: {
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-      'Accept-Language': 'en-US,en;q=0.9,it;q=0.8',
+      'Accept-Language': 'it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7',
       Cookie: 'CONSENT=YES+cb.20210328-17-p0.en+FX+417; SOCS=CAI',
     },
   });
@@ -189,8 +189,8 @@ async function fetchPlaylistPage(playlistUrl) {
             client: {
               clientName: 'WEB',
               clientVersion,
-              hl: 'en',
-              gl: 'US',
+              hl: 'it',
+              gl: 'IT',
             },
           },
           continuation: token,

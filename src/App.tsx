@@ -61,7 +61,9 @@ function mergePlaylists(prev: PlaylistData | null, incoming: PlaylistData): {
 } {
   if (!prev) return { merged: incoming, addedCount: 0 };
   const prevById = new Map(prev.videos.map((v) => [v.id, v]));
+  const incomingIds = new Set(incoming.videos.map((v) => v.id));
   let addedCount = 0;
+
   const videos = incoming.videos.map((v) => {
     const old = prevById.get(v.id);
     if (old) {
@@ -75,8 +77,24 @@ function mergePlaylists(prev: PlaylistData | null, incoming: PlaylistData): {
     addedCount++;
     return v;
   });
+
+  // Preserve region-locked items already present in the baseline playlist
+  // (e.g. Italian tracks hidden by YouTube when /api/sync runs from a US IP).
+  for (const old of prev.videos) {
+    if (!incomingIds.has(old.id)) {
+      const insertAt = Math.min(Math.max(0, (old.position || videos.length + 1) - 1), videos.length);
+      videos.splice(insertAt, 0, old);
+    }
+  }
+
+  const reindexed = videos.map((v, idx) => ({ ...v, position: idx + 1 }));
+
   return {
-    merged: { ...incoming, videos },
+    merged: {
+      ...incoming,
+      count: reindexed.length,
+      videos: reindexed,
+    },
     addedCount,
   };
 }
