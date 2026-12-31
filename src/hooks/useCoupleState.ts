@@ -8,6 +8,9 @@ const THEME_KEY = 'bia-and-me:theme:v2';
 const DEFAULT_PREFS: PlayerPrefs = {
   watched: {},
   lastVideoId: null,
+  lastPodcastId: null,
+  shuffleVideo: true,
+  shufflePodcast: false,
   autoplay: true,
   theme: 'night',
 };
@@ -31,6 +34,9 @@ function loadInitialPrefs(): PlayerPrefs {
       return {
         watched: parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {},
         lastVideoId: typeof parsed.lastVideoId === 'string' ? parsed.lastVideoId : null,
+        lastPodcastId: typeof parsed.lastPodcastId === 'string' ? parsed.lastPodcastId : null,
+        shuffleVideo: typeof parsed.shuffleVideo === 'boolean' ? parsed.shuffleVideo : true,
+        shufflePodcast: typeof parsed.shufflePodcast === 'boolean' ? parsed.shufflePodcast : false,
         autoplay: typeof parsed.autoplay === 'boolean' ? parsed.autoplay : true,
         theme: defaultTheme,
       };
@@ -51,6 +57,9 @@ function loadInitialPrefs(): PlayerPrefs {
       return {
         watched,
         lastVideoId: typeof parsed.lastVideoId === 'string' ? parsed.lastVideoId : null,
+        lastPodcastId: null,
+        shuffleVideo: true,
+        shufflePodcast: false,
         autoplay: typeof parsed.autoplay === 'boolean' ? parsed.autoplay : true,
         theme: defaultTheme,
       };
@@ -95,6 +104,27 @@ export function useCoupleState() {
     setState((prev) => (prev.lastVideoId === videoId ? prev : { ...prev, lastVideoId: videoId }));
   }, []);
 
+  const setLastPodcastId = useCallback((videoId: string) => {
+    setState((prev) => (prev.lastPodcastId === videoId ? prev : { ...prev, lastPodcastId: videoId }));
+  }, []);
+
+  const setShuffle = useCallback((section: 'video' | 'podcast', enabled: boolean) => {
+    setState((prev) => {
+      if (section === 'podcast') {
+        return prev.shufflePodcast === enabled ? prev : { ...prev, shufflePodcast: enabled };
+      }
+      return prev.shuffleVideo === enabled ? prev : { ...prev, shuffleVideo: enabled };
+    });
+  }, []);
+
+  const toggleShuffle = useCallback((section: 'video' | 'podcast') => {
+    setState((prev) =>
+      section === 'podcast'
+        ? { ...prev, shufflePodcast: !prev.shufflePodcast }
+        : { ...prev, shuffleVideo: !prev.shuffleVideo }
+    );
+  }, []);
+
   const toggleAutoplay = useCallback(() => {
     setState((prev) => ({ ...prev, autoplay: !prev.autoplay }));
   }, []);
@@ -107,6 +137,9 @@ export function useCoupleState() {
     state,
     toggleWatched,
     setLastVideoId,
+    setLastPodcastId,
+    setShuffle,
+    toggleShuffle,
     toggleAutoplay,
     toggleTheme,
   };

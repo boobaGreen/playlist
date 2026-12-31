@@ -32,6 +32,9 @@ export type CatalogView = 'queue' | 'gallery';
 export interface PlayerPrefs {
   watched: Record<string, boolean>;
   lastVideoId: string | null;
+  lastPodcastId: string | null;
+  shuffleVideo: boolean;
+  shufflePodcast: boolean;
   autoplay: boolean;
   theme: ThemeMode;
 }

@@ -1,0 +1,41 @@
+# Changelog — Bia&Clod
+
+Tutte le modifiche rilevanti dell'app vengono tracciate qui.
+Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il versionamento segue [SemVer](https://semver.org/lang/it/).
+
+La versione corrente è definita in [`package.json`](./package.json) (unica fonte di verità) ed è visibile direttamente nell'interfaccia dell'app accanto al titolo **Bia&Clod** e nel footer.
+
+## [1.1.0] — 2026-12-31
+
+### Aggiunto
+- **Vero shuffle Fisher-Yates senza ripetizioni**: introdotta una coda mescolata persistente (`src/utils/shuffle.ts`) separata per **Video/Musica** (attiva di default) e **Podcast** (disattiva di default).
+- **Toggle `Casuale` nella barra player** e **`Ordine / Casuale` + `Rimescola`** nella toolbar della playlist (accanto a `Lista / Griglia`). Quando la modalità casuale è attiva, Lista e Griglia mostrano direttamente l'ordine mescolato mantenendo sul thumbnail il numero originale della playlist.
+- **Avvio smart ibrido**: all'apertura dell'app su Video/Musica (senza `?v=`) parte un brano casuale con priorità ai non visti e compare una pill discreta **`Riprendi ultimo: …`** per tornare con un tap all'ultimo video riprodotto. I Podcast salvano e riprendono `lastPodcastId` (o il primo da ascoltare).
+
+### Modificato
+- **Tasto `Sorprendici` (e tasto `S`)**: oltre a pescare subito un brano casuale (preferendo i non visti), ora attiva la modalità **Casuale** e rimescola la coda partendo da quel brano, così l'ascolto prosegue in ordine random invece di tornare alla sequenza raw.
+- **Riquadro «In programma dopo»**: indica esplicitamente `Casuale` quando la coda è mescolata e mostra il reale prossimo brano random.
+
+## [1.0.0] — 2026-12-31
+
+### Aggiunto
+- **Versioning visibile in app**: badge versione (`v1.0.0`) accanto al titolo nell'header e nel footer, letto automaticamente da `package.json` tramite Vite (`__APP_VERSION__`).
+- **Documentazione modifiche**: aggiunto `CHANGELOG.md` e aggiornato `README.md` allo stato attuale dell'app.
+
+### Consolidato (dal percorso pre-1.0)
+- **Brand `Bia&Clod`**: rinominato header e titolo pagina da *Bia&Me* a *Bia&Clod* (`cdda7b6`).
+- **Sincronizzazione live da YouTube**: pulsante **Aggiorna** nell'header collegato all'endpoint `/api/sync` con fallback ai JSON statici (`404a423`).
+- **Ricerca multi-parola e vista unificata**: ricerca simultanea su titolo e canale (es. `carina arigliano`) e toggle **Lista / Griglia** (`404a423`).
+- **Filtro `Nuovi` affidabile**: baseline dei video iniziali così `🌱 Nuovi` evidenzia solo le vere nuove aggiunte (`9627cb2`).
+- **Link Spotify intelligente**: apertura ricerca Spotify per brani musicali e podcast (`04392db`).
+- **Playlist Podcast integrata**: switcher **Video / Podcast** nella topbar (`f03f86b`).
+- **Polish mobile e favicon**: ottimizzazioni touch/safe-area/zoom input su iOS (`7903fcf`) e favicon SVG vinile + germoglio (`294d3ac`).
+- **Sync completa playlist YouTube**: gestione token di paginazione YouTube per importare tutti i video (`cee1f8f`).
+
+## [0.1.0] — Setup iniziale
+
+### Aggiunto
+- Prima versione del frontend React + TypeScript + Vite con modalità **Cinema** e **Vinile**, temi **Sera / Sole**, filtri per atmosfera e scorciatoie da tastiera (`cfba048`, `1fd63d6`).
+
+### Rimosso in seguito
+- Rimossi preferiti, note personali ed esportazione/importazione JSON locali per mantenere l'app più leggera e condivisa (`5539c0c`).

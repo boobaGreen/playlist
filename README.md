@@ -1,20 +1,27 @@
-# Bia&Me 🪴📽️🎧
+# Bia&Clod 🪴📽️🎧
 
-Frontend dedicato e personale per la playlist YouTube **Bia&Me** (`PLclqyect1wW4`), costruito con **Vite + React + TypeScript**.
+Frontend personale e mobile-first per le playlist YouTube **Bia&Clod** (Video/Musica `PLclqyect1wW4` e Podcast `PLSrxG97z8ZCs`), costruito con **Vite + React + TypeScript**.
 
-## Cosa include
+La versione attuale è definita in [`package.json`](./package.json) ed è visibile direttamente in app (header e footer).
+Per lo storico delle modifiche consulta [`CHANGELOG.md`](./CHANGELOG.md).
 
-- **Cinema & Vinile**: player YouTube senza distrazioni (`youtube-nocookie.com`) con passaggio rapido tra modalità Cinema (`📽️`) e giradischi Vinile (`🎧`).
-- **Sempre aggiornata senza API key**: `scripts/sync-playlist.mjs` legge tutti i video direttamente dalla playlist YouTube e aggiorna `public/playlist.json`.
-- **Sync giornaliera su GitHub Pages**: la workflow `.github/workflows/sync-playlist.yml` si esegue ogni mattina, aggiorna `public/playlist.json` se ci sono nuovi video e pubblica il sito su GitHub Pages.
-- **Ricordi di coppia**: preferiti (`❤️`), visti (`✓`), simbolo emoji (`🪴🌱🎈☀️▶️📽️🎧`) e nota personale per ogni video, salvati in `localStorage` con **Esporta / Importa JSON**.
-- **Atmosfere & filtri**: filtri automatici per Cinema, Musica, Danza, Jazz, Live, Italia, Nuovi e Preferiti, più ricerca istantanea e tasto **🎈 Sorprendici**.
-- **Due temi**: Sole (chiaro caldo) e Sera (cinema scuro).
+## Funzionalità principali
+
+- **Video & Podcast**: switcher rapido nella topbar tra la playlist Video/Musica e la playlist Podcast.
+- **Cinema & Vinile**: player YouTube senza distrazioni (`youtube-nocookie.com`) con passaggio rapido tra modalità Cinema e giradischi Vinile.
+- **Sempre aggiornata**:
+  - `scripts/sync-playlist.mjs` legge i video/episodi da YouTube (seguendo anche la paginazione) e aggiorna `public/playlist.json` e `public/podcasts.json`.
+  - La workflow `.github/workflows/sync-playlist.yml` esegue la sync automatica e pubblica su GitHub Pages.
+  - Il pulsante **Aggiorna** nell'header interroga `/api/sync` per importare subito eventuali novità.
+- **Ricerca & filtri**: ricerca multi-parola su titolo e artista, filtri per atmosfera (`Nuovi`, `Da vedere`, `Cinema`, `Musica`, `Danza`, `Jazz`, `Live`, `Italia` / durata per i Podcast), vista **Lista / Griglia** e tasto **Sorprendici**.
+- **Link Spotify**: collegamento rapido di ricerca su Spotify per brani musicali ed episodi podcast.
+- **Due temi**: Sera (scuro, default) e Sole (chiaro caldo).
+- **Stato locale minimo**: traccia visti/ascoltati, ultimo video, autoplay e tema in `localStorage`.
 
 ## Scorciatoie da tastiera
 
 - `Spazio`: play / pausa
-- `←` / `→`: video precedente / successivo
+- `←` / `→`: precedente / successivo
 - `S`: sorpresa casuale
 - `R`: attiva/disattiva modalità Vinile
 - `T`: modalità Sala Cinema
@@ -23,13 +30,15 @@ Frontend dedicato e personale per la playlist YouTube **Bia&Me** (`PLclqyect1wW4
 
 ```bash
 npm install
-npm run sync   # aggiorna public/playlist.json dalla playlist YouTube
+npm run sync   # aggiorna public/playlist.json e public/podcasts.json da YouTube
 npm run dev    # avvia in locale
 npm run build  # build di produzione in dist/
+npm run lint   # controlli oxlint
 ```
 
-## Pubblicazione su GitHub Pages
+## Gestione versioni e changelog
 
-1. Su GitHub (`https://github.com/boobaGreen/playlist`) vai in **Settings → Pages**.
-2. In **Build and deployment → Source**, scegli **GitHub Actions**.
-3. Al push su `main` il sito verrà pubblicato automaticamente e si aggiornerà ogni giorno alle 07:00 UTC.
+Ogni modifica rilevante segue questa routine:
+1. Aggiornare `"version"` in `package.json` (SemVer: `patch` per fix, `minor` per nuove feature, `major` per cambi importanti).
+2. Aggiungere la relativa voce in cima a [`CHANGELOG.md`](./CHANGELOG.md).
+3. La UI dell'app mostra automaticamente la nuova versione (`__APP_VERSION__`) senza modifiche aggiuntive.

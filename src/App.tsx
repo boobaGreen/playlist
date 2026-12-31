@@ -10,11 +10,13 @@ import {
   Minimize2,
   Moon,
   RefreshCw,
+  RotateCcw,
   Search,
   Shuffle,
   SkipBack,
   SkipForward,
   Sun,
+  X,
 } from 'lucide-react';
 import { YouTubePlayer, type YouTubePlayerHandle } from './components/YouTubePlayer';
 import { useCoupleState } from './hooks/useCoupleState';
@@ -27,6 +29,7 @@ import {
   hiResThumb,
   isNewVideo,
 } from './utils/format';
+import { buildShuffledOrder, pickSmartRandom } from './utils/shuffle';
 
 type SectionKey = 'video' | 'podcast';
 type FilterKey = 'all' | 'new' | 'unwatched' | 'short' | 'long' | Mood;
@@ -78,7 +81,16 @@ function mergePlaylists(prev: PlaylistData | null, incoming: PlaylistData): {
 }
 
 export default function App() {
-  const { state, toggleWatched, setLastVideoId, toggleAutoplay, toggleTheme } = useCoupleState();
+  const {
+    state,
+    toggleWatched,
+    setLastVideoId,
+    setLastPodcastId,
+    setShuffle,
+    toggleShuffle,
+    toggleAutoplay,
+    toggleTheme,
+  } = useCoupleState();
 
   const [videoPlaylist, setVideoPlaylist] = useState<PlaylistData | null>(null);
   const [podcastPlaylist, setPodcastPlaylist] = useState<PlaylistData | null>(null);
@@ -88,6 +100,8 @@ export default function App() {
   });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [resumeCandidateId, setResumeCandidateId] = useState<string | null>(null);
+  const [shuffleOrder, setShuffleOrder] = useState<string[]>([]);
   const [filter, setFilter] = useState<FilterKey>('all');
   const [search, setSearch] = useState('');
   const [playerMode, setPlayerMode] = useState<PlayerMode>(() => {
@@ -101,6 +115,7 @@ export default function App() {
 
   const playerRef = useRef<YouTubePlayerHandle | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const isShuffleActive = section === 'podcast' ? state.shufflePodcast : state.shuffleVideo;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -125,11 +140,41 @@ export default function App() {
         const paramTab = params.get('tab') === 'podcast' && pData ? 'podcast' : 'video';
         const paramId = params.get('v');
         const activeList = paramTab === 'podcast' && pData ? pData : vData;
-        const initial =
-          activeList.videos.find((v) => v.id === paramId) ||
-          (paramTab === 'video' ? activeList.videos.find((v) => v.id === state.lastVideoId) : null) ||
-          activeList.videos[0];
-        if (initial) setActiveId(initial.id);
+        const fromUrl = paramId ? activeList.videos.find((v) => v.id === paramId) : null;
+
+        let initial = fromUrl || null;
+        if (!initial) {
+          if (paramTab === 'podcast') {
+            initial =
+              activeList.videos.find((v) => v.id === state.lastPodcastId) ||
+              activeList.videos.find((v) => !state.watched[v.id]) ||
+              activeList.videos[0] ||
+              null;
+          } else {
+            initial = pickSmartRandom(activeList.videos, state.watched, state.lastVideoId);
+            if (
+              state.lastVideoId &&
+              initial &&
+              state.lastVideoId !== initial.id &&
+              activeList.videos.some((v) => v.id === state.lastVideoId)
+            ) {
+              setResumeCandidateId(state.lastVideoId);
+            }
+          }
+        }
+
+        if (initial) {
+          setActiveId(initial.id);
+          const shouldShuffle = paramTab === 'podcast' ? state.shufflePodcast : state.shuffleVideo;
+          if (shouldShuffle) {
+            setShuffleOrder(
+              buildShuffledOrder(
+                activeList.videos.map((v) => v.id),
+                { anchorId: initial.id }
+              )
+            );
+          }
+        }
       })
       .catch(() => setLoadError('Non riesco a caricare le playlist'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,6 +212,20 @@ export default function App() {
       return tokens.every((tok) => hay.includes(tok));
     });
   }, [videos, filter, search, state.watched]);
+
+  const displayVideos = useMemo(() => {
+    if (!isShuffleActive) return filteredVideos;
+    if (shuffleOrder.length === 0) return filteredVideos;
+    const byId = new Map(filteredVideos.map((v) => [v.id, v]));
+    const ordered = shuffleOrder
+      .map((id) => byId.get(id))
+      .filter((v): v is NonNullable<typeof v> => Boolean(v));
+    const seen = new Set(ordered.map((v) => v.id));
+    for (const v of filteredVideos) {
+      if (!seen.has(v.id)) ordered.push(v);
+    }
+    return ordered;
+  }, [filteredVideos, isShuffleActive, shuffleOrder]);
 
   const handleForceSync = useCallback(async () => {
     if (syncing) return;
@@ -215,21 +274,62 @@ export default function App() {
       setSection(next);
       setFilter('all');
       setSearch('');
-      const firstId = target.videos[0]?.id || null;
-      setActiveId(firstId);
+      setResumeCandidateId(null);
+
+      let nextItem = null;
+      if (next === 'podcast') {
+        nextItem =
+          target.videos.find((v) => v.id === state.lastPodcastId) ||
+          target.videos.find((v) => !state.watched[v.id]) ||
+          target.videos[0] ||
+          null;
+      } else {
+        nextItem =
+          pickSmartRandom(target.videos, state.watched, state.lastVideoId) ||
+          target.videos[0] ||
+          null;
+      }
+
+      const nextId = nextItem?.id || null;
+      setActiveId(nextId);
+      const nextShuffle = next === 'podcast' ? state.shufflePodcast : state.shuffleVideo;
+      if (nextShuffle && nextId) {
+        setShuffleOrder(
+          buildShuffledOrder(
+            target.videos.map((v) => v.id),
+            { anchorId: nextId }
+          )
+        );
+      } else {
+        setShuffleOrder([]);
+      }
       setPlayerMode(next === 'podcast' ? 'vinyl' : 'cinema');
       const url = new URL(window.location.href);
       if (next === 'podcast') url.searchParams.set('tab', 'podcast');
       else url.searchParams.delete('tab');
-      if (firstId) url.searchParams.set('v', firstId);
+      if (nextId) url.searchParams.set('v', nextId);
       window.history.replaceState({}, '', url);
     },
-    [section, podcastPlaylist, videoPlaylist]
+    [
+      section,
+      podcastPlaylist,
+      videoPlaylist,
+      state.lastPodcastId,
+      state.lastVideoId,
+      state.watched,
+      state.shufflePodcast,
+      state.shuffleVideo,
+    ]
   );
 
   const activeVideo = useMemo(
     () => videos.find((v) => v.id === activeId) || videos[0] || null,
     [videos, activeId]
+  );
+
+  const resumeCandidate = useMemo(
+    () => (resumeCandidateId ? videos.find((v) => v.id === resumeCandidateId) || null : null),
+    [videos, resumeCandidateId]
   );
 
   const isActiveWatched = activeVideo ? !!state.watched[activeVideo.id] : false;
@@ -240,44 +340,91 @@ export default function App() {
   );
 
   const nextVideo = useMemo(() => {
-    const pool = filteredVideos.length > 1 ? filteredVideos : videos;
+    const pool = displayVideos.length > 1 ? displayVideos : videos;
     if (!pool.length || !activeVideo) return null;
     const idx = pool.findIndex((v) => v.id === activeVideo.id);
     if (idx === -1) return pool[0];
     return pool[(idx + 1) % pool.length];
-  }, [filteredVideos, videos, activeVideo]);
+  }, [displayVideos, videos, activeVideo]);
 
   const selectVideo = useCallback(
     (id: string, scrollTop = false) => {
       setActiveId(id);
-      if (section === 'video') setLastVideoId(id);
+      setResumeCandidateId(null);
+      if (section === 'podcast') setLastPodcastId(id);
+      else setLastVideoId(id);
       const url = new URL(window.location.href);
       url.searchParams.set('v', id);
       window.history.replaceState({}, '', url);
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [section, setLastVideoId]
+    [section, setLastVideoId, setLastPodcastId]
   );
 
   const goStep = useCallback(
     (delta: number) => {
-      const pool = filteredVideos.length > 0 ? filteredVideos : videos;
+      const pool = displayVideos.length > 0 ? displayVideos : videos;
       if (!pool.length || !activeVideo) return;
       const idx = pool.findIndex((v) => v.id === activeVideo.id);
+
+      // When finishing the shuffled cycle moving forward, reshuffle without
+      // immediately repeating the current item.
+      if (isShuffleActive && delta > 0 && idx === pool.length - 1 && pool.length > 1) {
+        const freshOrder = buildShuffledOrder(
+          pool.map((v) => v.id),
+          { avoidFirstId: activeVideo.id }
+        );
+        setShuffleOrder(freshOrder);
+        selectVideo(freshOrder[0]);
+        return;
+      }
+
       const nextIdx = idx === -1 ? 0 : (idx + delta + pool.length) % pool.length;
       selectVideo(pool[nextIdx].id);
     },
-    [filteredVideos, videos, activeVideo, selectVideo]
+    [displayVideos, videos, activeVideo, isShuffleActive, selectVideo]
   );
+
+  const handleToggleShuffle = useCallback(() => {
+    const nextEnabled = !isShuffleActive;
+    toggleShuffle(section);
+    if (nextEnabled) {
+      const ids = (filteredVideos.length > 0 ? filteredVideos : videos).map((v) => v.id);
+      setShuffleOrder(buildShuffledOrder(ids, { anchorId: activeVideo?.id ?? null }));
+      showToast('Modalità casuale attiva');
+    } else {
+      setShuffleOrder([]);
+      showToast('Ordine playlist ripristinato');
+    }
+  }, [isShuffleActive, toggleShuffle, section, filteredVideos, videos, activeVideo, showToast]);
+
+  const handleReshuffle = useCallback(() => {
+    const pool = filteredVideos.length > 0 ? filteredVideos : videos;
+    if (pool.length <= 1) return;
+    if (!isShuffleActive) setShuffle(section, true);
+    setShuffleOrder(
+      buildShuffledOrder(
+        pool.map((v) => v.id),
+        { anchorId: activeVideo?.id ?? null }
+      )
+    );
+    showToast('Coda rimescolata');
+  }, [filteredVideos, videos, isShuffleActive, setShuffle, section, activeVideo, showToast]);
 
   const surpriseMe = useCallback(() => {
     const pool = filteredVideos.length > 1 ? filteredVideos : videos;
     if (!pool.length) return;
-    const candidates = pool.filter((v) => v.id !== activeVideo?.id);
-    const pick = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+    const pick = pickSmartRandom(pool, state.watched, activeVideo?.id ?? null) || pool[0];
+    setShuffle(section, true);
+    setShuffleOrder(
+      buildShuffledOrder(
+        pool.map((v) => v.id),
+        { anchorId: pick.id }
+      )
+    );
     selectVideo(pick.id, true);
-    showToast(`🎈 Sorpresa: ${pick.title.slice(0, 44)}${pick.title.length > 44 ? '…' : ''}`);
-  }, [filteredVideos, videos, activeVideo, selectVideo, showToast]);
+    showToast(`🎈 Sorpresa · casuale attivo: ${pick.title.slice(0, 36)}${pick.title.length > 36 ? '…' : ''}`);
+  }, [filteredVideos, videos, state.watched, activeVideo, setShuffle, section, selectVideo, showToast]);
 
   const handleEnded = useCallback(() => {
     if (activeVideo && !state.watched[activeVideo.id]) {
@@ -363,6 +510,9 @@ export default function App() {
             <div>
               <h1 className="brand-title">
                 Bia<em>&amp;</em>Clod
+                <span className="version-pill" title={`Versione app ${__APP_VERSION__}`}>
+                  v{__APP_VERSION__}
+                </span>
               </h1>
               <p className="brand-sub">
                 <span>
@@ -488,6 +638,29 @@ export default function App() {
               />
 
               <div className="now-playing">
+                {resumeCandidate && (
+                  <div className="resume-banner">
+                    <button
+                      type="button"
+                      className="resume-btn"
+                      onClick={() => selectVideo(resumeCandidate.id, true)}
+                    >
+                      <RotateCcw size={13} />
+                      <span className="resume-text">
+                        Riprendi ultimo: <strong>{resumeCandidate.title}</strong>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="resume-dismiss"
+                      onClick={() => setResumeCandidateId(null)}
+                      aria-label="Chiudi suggerimento"
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                )}
+
                 <div className="now-meta-row">
                   <div className="now-badges">
                     {isNewVideo(activeVideo.firstSeen) && (
@@ -558,6 +731,15 @@ export default function App() {
                     </button>
                     <button
                       type="button"
+                      className={`btn ${isShuffleActive ? 'btn-active' : 'btn-ghost'}`}
+                      onClick={handleToggleShuffle}
+                      title="Attiva o disattiva riproduzione casuale"
+                    >
+                      <Shuffle size={15} />
+                      <span>Casuale {isShuffleActive ? 'ON' : 'OFF'}</span>
+                    </button>
+                    <button
+                      type="button"
                       className={`btn ${state.autoplay ? 'btn-active' : 'btn-ghost'}`}
                       onClick={toggleAutoplay}
                     >
@@ -595,7 +777,8 @@ export default function App() {
                       <img src={nextVideo.thumbnail} alt="" className="next-up-thumb" />
                       <div style={{ minWidth: 0 }}>
                         <div className="next-up-label">
-                          In programma dopo · #{String(nextVideo.position).padStart(2, '0')}
+                          In programma dopo{isShuffleActive ? ' · Casuale' : ''} · #
+                          {String(nextVideo.position).padStart(2, '0')}
                         </div>
                         <div className="next-up-title">{nextVideo.title}</div>
                       </div>
@@ -614,33 +797,55 @@ export default function App() {
                   {section === 'podcast' ? 'Episodi Podcast' : 'Playlist'}
                 </h3>
                 <span className="mono">
-                  {filteredVideos.length} / {playlist.count}
+                  {displayVideos.length} / {playlist.count}
                 </span>
               </div>
 
-              <div className="view-toggle" role="tablist" aria-label="Vista playlist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={catalogView === 'queue'}
-                  className={`view-toggle-btn ${catalogView === 'queue' ? 'active' : ''}`}
-                  onClick={() => setCatalogView('queue')}
-                  title="Vista lista"
-                >
-                  <List size={14} />
-                  <span>Lista</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={catalogView === 'gallery'}
-                  className={`view-toggle-btn ${catalogView === 'gallery' ? 'active' : ''}`}
-                  onClick={() => setCatalogView('gallery')}
-                  title="Vista griglia"
-                >
-                  <LayoutGrid size={14} />
-                  <span>Griglia</span>
-                </button>
+              <div className="queue-header-actions">
+                <div className="order-toggle" role="group" aria-label="Ordine playlist">
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${!isShuffleActive ? 'active' : ''}`}
+                    onClick={() => isShuffleActive && handleToggleShuffle()}
+                    title="Ordine originale della playlist"
+                  >
+                    <span>Ordine</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${isShuffleActive ? 'active' : ''}`}
+                    onClick={() => (!isShuffleActive ? handleToggleShuffle() : handleReshuffle())}
+                    title={isShuffleActive ? 'Clicca per rimescolare la coda' : 'Mescola playlist'}
+                  >
+                    <Shuffle size={13} />
+                    <span>{isShuffleActive ? 'Rimescola' : 'Casuale'}</span>
+                  </button>
+                </div>
+
+                <div className="view-toggle" role="tablist" aria-label="Vista playlist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={catalogView === 'queue'}
+                    className={`view-toggle-btn ${catalogView === 'queue' ? 'active' : ''}`}
+                    onClick={() => setCatalogView('queue')}
+                    title="Vista lista"
+                  >
+                    <List size={14} />
+                    <span>Lista</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={catalogView === 'gallery'}
+                    className={`view-toggle-btn ${catalogView === 'gallery' ? 'active' : ''}`}
+                    onClick={() => setCatalogView('gallery')}
+                    title="Vista griglia"
+                  >
+                    <LayoutGrid size={14} />
+                    <span>Griglia</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -682,12 +887,12 @@ export default function App() {
 
             {catalogView === 'queue' ? (
               <div className="queue-list">
-                {filteredVideos.length === 0 ? (
+                {displayVideos.length === 0 ? (
                   <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '24px 12px' }}>
                     Nessun elemento trovato con questo filtro.
                   </p>
                 ) : (
-                  filteredVideos.map((v) => {
+                  displayVideos.map((v) => {
                     const isWatched = !!state.watched[v.id];
                     const isActive = v.id === activeVideo.id;
                     return (
@@ -717,12 +922,12 @@ export default function App() {
               </div>
             ) : (
               <div className="gallery-grid inline-gallery">
-                {filteredVideos.length === 0 ? (
+                {displayVideos.length === 0 ? (
                   <p style={{ color: 'var(--ink-muted)', padding: '24px 4px' }}>
                     Nessun elemento trovato con questo filtro.
                   </p>
                 ) : (
-                  filteredVideos.map((v) => {
+                  displayVideos.map((v) => {
                     const isWatched = !!state.watched[v.id];
                     const isActive = v.id === activeVideo.id;
                     return (
@@ -757,7 +962,9 @@ export default function App() {
         </main>
 
         <footer className="footer">
-          <span className="footer-story">Bia &amp; Clod</span>
+          <span className="footer-story">
+            Bia &amp; Clod <span className="mono footer-version">v{__APP_VERSION__}</span>
+          </span>
           <div className="footer-actions">
             <span className="mono hide-sm">Spazio · ← → · S · R · T</span>
             <a href={playlist.url} target="_blank" rel="noreferrer" className="btn btn-ghost">
