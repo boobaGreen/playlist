@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  Dices,
   Disc3,
   ExternalLink,
   Film,
@@ -231,7 +232,7 @@ export default function App() {
     if (syncing) return;
     setSyncing(true);
     try {
-      const res = await fetch(`/api/sync?kind=${section}&t=${Date.now()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/sync?kind=${section}&force=1&t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const incoming = (await res.json()) as PlaylistData;
       const current = section === 'podcast' ? podcastPlaylist : videoPlaylist;
@@ -265,6 +266,51 @@ export default function App() {
       setSyncing(false);
     }
   }, [syncing, section, podcastPlaylist, videoPlaylist, showToast]);
+
+  // Silent background auto-sync on startup so newly added YouTube items appear
+  // automatically without needing to press "Aggiorna".
+  const autoSyncedRef = useRef(false);
+  useEffect(() => {
+    if (autoSyncedRef.current || !videoPlaylist) return;
+    autoSyncedRef.current = true;
+    let cancelled = false;
+
+    const syncKind = async (kind: SectionKey) => {
+      try {
+        const res = await fetch(`/api/sync?kind=${kind}`, { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const incoming = (await res.json()) as PlaylistData;
+        if (cancelled) return;
+        if (kind === 'podcast') {
+          setPodcastPlaylist((prev) => {
+            const { merged } = mergePlaylists(prev, incoming);
+            return merged;
+          });
+        } else {
+          setVideoPlaylist((prev) => {
+            const { merged, addedCount } = mergePlaylists(prev, incoming);
+            if (addedCount > 0) {
+              showToast(
+                addedCount === 1
+                  ? `🌱 1 nuovo video trovato (${merged.count} totali)`
+                  : `🌱 ${addedCount} nuovi video trovati (${merged.count} totali)`
+              );
+            }
+            return merged;
+          });
+        }
+      } catch {
+        // Ignore silently (e.g. offline or local dev without /api/sync)
+      }
+    };
+
+    void syncKind('video');
+    void syncKind('podcast');
+
+    return () => {
+      cancelled = true;
+    };
+  }, [videoPlaylist, showToast]);
 
   const switchSection = useCallback(
     (next: SectionKey) => {
@@ -423,7 +469,7 @@ export default function App() {
       )
     );
     selectVideo(pick.id, true);
-    showToast(`🎈 Sorpresa · casuale attivo: ${pick.title.slice(0, 36)}${pick.title.length > 36 ? '…' : ''}`);
+    showToast(`Pesca a caso · coda mescolata: ${pick.title.slice(0, 34)}${pick.title.length > 34 ? '…' : ''}`);
   }, [filteredVideos, videos, state.watched, activeVideo, setShuffle, section, selectVideo, showToast]);
 
   const handleEnded = useCallback(() => {
@@ -567,10 +613,10 @@ export default function App() {
               type="button"
               className="btn btn-sun"
               onClick={surpriseMe}
-              title="Scegli un video a caso (tasto S)"
+              title="Fai partire subito un brano a caso e mescola la coda (tasto S)"
             >
-              <Shuffle size={15} />
-              <span>🎈 Sorprendici</span>
+              <Dices size={15} />
+              <span>Pesca a caso</span>
             </button>
 
             <button
@@ -792,34 +838,14 @@ export default function App() {
 
           <aside className={`queue-panel ${catalogView === 'gallery' ? 'is-gallery' : ''}`}>
             <div className="queue-header">
-              <div className="queue-header-left">
-                <h3 className="queue-title">
-                  {section === 'podcast' ? 'Episodi Podcast' : 'Playlist'}
-                </h3>
-                <span className="mono">
-                  {displayVideos.length} / {playlist.count}
-                </span>
-              </div>
-
-              <div className="queue-header-actions">
-                <div className="order-toggle" role="group" aria-label="Ordine playlist">
-                  <button
-                    type="button"
-                    className={`view-toggle-btn ${!isShuffleActive ? 'active' : ''}`}
-                    onClick={() => isShuffleActive && handleToggleShuffle()}
-                    title="Ordine originale della playlist"
-                  >
-                    <span>Ordine</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`view-toggle-btn ${isShuffleActive ? 'active' : ''}`}
-                    onClick={() => (!isShuffleActive ? handleToggleShuffle() : handleReshuffle())}
-                    title={isShuffleActive ? 'Clicca per rimescolare la coda' : 'Mescola playlist'}
-                  >
-                    <Shuffle size={13} />
-                    <span>{isShuffleActive ? 'Rimescola' : 'Casuale'}</span>
-                  </button>
+              <div className="queue-header-top">
+                <div className="queue-header-left">
+                  <h3 className="queue-title">
+                    {section === 'podcast' ? 'Episodi Podcast' : 'Playlist'}
+                  </h3>
+                  <span className="mono">
+                    {displayVideos.length} / {playlist.count}
+                  </span>
                 </div>
 
                 <div className="view-toggle" role="tablist" aria-label="Vista playlist">
@@ -846,6 +872,39 @@ export default function App() {
                     <span>Griglia</span>
                   </button>
                 </div>
+              </div>
+
+              <div className="queue-order-row">
+                <div className="order-toggle" role="group" aria-label="Ordine playlist">
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${!isShuffleActive ? 'active' : ''}`}
+                    onClick={() => isShuffleActive && handleToggleShuffle()}
+                    title="Ordine originale della playlist"
+                  >
+                    <span>Ordine</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${isShuffleActive ? 'active' : ''}`}
+                    onClick={() => !isShuffleActive && handleToggleShuffle()}
+                    title="Ordine casuale della playlist"
+                  >
+                    <Shuffle size={13} />
+                    <span>Casuale</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="reshuffle-btn"
+                  onClick={handleReshuffle}
+                  disabled={!isShuffleActive && displayVideos.length <= 1}
+                  title="Genera una nuova sequenza casuale"
+                >
+                  <RefreshCw size={12} />
+                  <span>Rimescola</span>
+                </button>
               </div>
             </div>
 

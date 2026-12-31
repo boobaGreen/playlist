@@ -13,7 +13,7 @@ Per lo storico delle modifiche consulta [`CHANGELOG.md`](./CHANGELOG.md).
   - `scripts/sync-playlist.mjs` legge i video/episodi da YouTube (seguendo anche la paginazione) e aggiorna `public/playlist.json` e `public/podcasts.json`.
   - La workflow `.github/workflows/sync-playlist.yml` esegue la sync automatica e pubblica su GitHub Pages.
   - Il pulsante **Aggiorna** nell'header interroga `/api/sync` per importare subito eventuali novità.
-- **Ricerca & filtri**: ricerca multi-parola su titolo e artista, filtri per atmosfera (`Nuovi`, `Da vedere`, `Cinema`, `Musica`, `Danza`, `Jazz`, `Live`, `Italia` / durata per i Podcast), vista **Lista / Griglia** e tasto **Sorprendici**.
+- **Ricerca & filtri**: ricerca multi-parola su titolo e artista, filtri per atmosfera (`Nuovi`, `Da vedere`, `Cinema`, `Musica`, `Danza`, `Jazz`, `Live`, `Italia` / durata per i Podcast), vista **Lista / Griglia**, modalità **Casuale** (Fisher-Yates) e tasto **Pesca a caso**.
 - **Link Spotify**: collegamento rapido di ricerca su Spotify per brani musicali ed episodi podcast.
 - **Due temi**: Sera (scuro, default) e Sole (chiaro caldo).
 - **Stato locale minimo**: traccia visti/ascoltati, ultimo video, autoplay e tema in `localStorage`.

@@ -238,7 +238,11 @@ export default async function handler(req, res) {
       views: 0,
     }));
 
-    res.setHeader('Cache-Control', 'no-store');
+    const isForce = req.query?.force === '1';
+    res.setHeader(
+      'Cache-Control',
+      isForce ? 'no-store' : 's-maxage=120, stale-while-revalidate=300'
+    );
     res.status(200).json({
       playlistId: cfg.id,
       title: cfg.fallbackTitle,

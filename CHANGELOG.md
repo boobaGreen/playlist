@@ -5,6 +5,18 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 
 La versione corrente è definita in [`package.json`](./package.json) (unica fonte di verità) ed è visibile direttamente nell'interfaccia dell'app accanto al titolo **Bia&Clod** e nel footer.
 
+## [1.1.1] — 2026-12-31
+
+### Modificato
+- **Pulsante header più chiaro**: rinominato `🎈 Sorprendici` in **`Pesca a caso`** con icona dadino (`Dices`), per distinguerlo subito dal toggle `Casuale ON/OFF` e da `Rimescola` nella playlist.
+- **Toast e tooltip allineati**: rimossa l'emoji ridondante e chiarito che il pulsante fa partire subito un brano casuale mescolando la coda.
+
+### Aggiunto
+- **Auto-sync silenzioso all'apertura**: oltre a leggere subito `playlist.json`/`podcasts.json`, l'app interroga automaticamente `/api/sync` in background all'avvio così i nuovi brani aggiunti su YouTube (es. da 112 → 113) compaiono da soli senza dover premere **Aggiorna**.
+
+### Risolto
+- **Salto di layout nell'header della playlist**: su desktop, il cambio di testo tra `Casuale` e `Rimescola` faceva andare a capo i controlli. Ora la riga 1 tiene fissi **`Playlist`** + **`Lista / Griglia`** e la riga 2 ospita stabilmente **`Ordine / Casuale`** a sinistra e **`Rimescola`** a destra.
+
 ## [1.1.0] — 2026-12-31
 
 ### Aggiunto
