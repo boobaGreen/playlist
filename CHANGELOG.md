@@ -5,6 +5,12 @@ Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il v
 
 La versione corrente è definita in [`package.json`](./package.json) (unica fonte di verità) ed è visibile direttamente nell'interfaccia dell'app accanto al titolo **Bia&Clod** e nel footer.
 
+## [1.1.3] — 2027-01-01
+
+### Risolto
+- **GitHub Actions non rimuove più i brani italiani geobloccati**: reso conservativo anche `scripts/sync-playlist.mjs` (che gira su server USA tramite GitHub Actions), con `hl: 'it' / gl: 'IT'` e preservazione dei brani già presenti nella baseline (opzione `--prune` per pulire manualmente da IP Italia).
+- **Ripristinata *Carina* insieme alla nuova *Oh Baby Kiss Me* di Nicola Arigliano** in `public/playlist.json`.
+
 ## [1.1.2] — 2026-12-31
 
 ### Risolto

@@ -2,7 +2,7 @@
   "playlistId": "PLSrxG97z8ZCs",
   "title": "Podcast Bia&Me",
   "url": "https://www.youtube.com/playlist?list=PLSrxG97z8ZCs",
-  "updatedAt": "2027-01-01T15:30:44.656Z",
+  "updatedAt": "2027-01-01T18:43:56.364Z",
   "count": 7,
   "videos": [
     {
@@ -20,7 +20,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2011-01-03T19:09:56+00:00",
-      "views": 25636051
+      "views": 25636540
     },
     {
       "id": "9UfsMYCzwuQ",
@@ -37,7 +37,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-12-07T08:00:26+00:00",
-      "views": 4046638
+      "views": 4051737
     },
     {
       "id": "kRMcimuuk0Q",
@@ -54,7 +54,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-02-27T14:01:15+00:00",
-      "views": 2002112
+      "views": 2002763
     },
     {
       "id": "22_zSzhsjcw",
@@ -71,7 +71,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-03-25T06:45:35+00:00",
-      "views": 13365
+      "views": 13368
     },
     {
       "id": "BJLCvKX7-KI",
@@ -88,7 +88,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-11-04T12:00:39+00:00",
-      "views": 137982
+      "views": 137996
     },
     {
       "id": "q-wymbhVvhQ",
@@ -105,7 +105,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-10-29T09:00:27+00:00",
-      "views": 199468
+      "views": 199481
     },
     {
       "id": "FTMffua-MGw",
@@ -122,7 +122,7 @@
       ],
       "firstSeen": "2027-01-01T15:30:44.656Z",
       "publishedAt": "2026-12-29T14:00:16+00:00",
-      "views": 26471
+      "views": 26922
     }
   ]
 }

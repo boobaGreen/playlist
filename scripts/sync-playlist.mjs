@@ -227,8 +227,8 @@ async function fetchPlaylistPage(playlistUrl) {
             client: {
               clientName: 'WEB',
               clientVersion,
-              hl: 'en',
-              gl: 'US',
+              hl: 'it',
+              gl: 'IT',
             },
           },
           continuation: token,
@@ -275,6 +275,8 @@ async function syncOne(cfg) {
 
   const isInitialSeed = !existing.videos || existing.videos.length === 0;
   const baselineDate = '2020-01-01T00:00:00.000Z';
+  const scrapedIds = new Set(scraped.map((v) => v.id));
+  const shouldPrune = process.argv.includes('--prune');
 
   const videos = scraped.map((v, index) => {
     const prev = existingById.get(v.id);
@@ -289,18 +291,36 @@ async function syncOne(cfg) {
     };
   });
 
+  // Preserve region-locked items already present in the baseline file
+  // (e.g. Italian tracks hidden by YouTube when GitHub Actions runs from a US IP).
+  // Pass --prune when running locally from Italy to remove truly deleted videos.
+  let preservedCount = 0;
+  if (!shouldPrune && existing.videos?.length) {
+    for (const prev of existing.videos) {
+      if (!scrapedIds.has(prev.id)) {
+        const insertAt = Math.min(Math.max(0, (prev.position || videos.length + 1) - 1), videos.length);
+        videos.splice(insertAt, 0, prev);
+        preservedCount++;
+      }
+    }
+  }
+
+  const reindexed = videos.map((v, index) => ({ ...v, position: index + 1 }));
+
   const payload = {
     playlistId: cfg.id,
     title: rss.title || cfg.fallbackTitle,
     url,
     updatedAt: now,
-    count: videos.length,
-    videos,
+    count: reindexed.length,
+    videos: reindexed,
   };
 
   await fs.mkdir(path.dirname(cfg.outFile), { recursive: true });
   await fs.writeFile(cfg.outFile, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  console.log(`Synced ${videos.length} items -> ${path.relative(ROOT, cfg.outFile)}`);
+  console.log(
+    `Synced ${reindexed.length} items${preservedCount ? ` (${preservedCount} preserved)` : ''} -> ${path.relative(ROOT, cfg.outFile)}`
+  );
 }
 
 async function main() {
