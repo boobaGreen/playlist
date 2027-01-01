@@ -2,8 +2,8 @@
   "playlistId": "PLSrxG97z8ZCs",
   "title": "Podcast Bia&Me",
   "url": "https://www.youtube.com/playlist?list=PLSrxG97z8ZCs",
-  "updatedAt": "2026-12-31T15:00:09.695Z",
-  "count": 6,
+  "updatedAt": "2027-01-01T15:30:44.656Z",
+  "count": 7,
   "videos": [
     {
       "id": "iCvmsMzlF7o",
@@ -20,7 +20,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2011-01-03T19:09:56+00:00",
-      "views": 25633295
+      "views": 25636051
     },
     {
       "id": "9UfsMYCzwuQ",
@@ -37,14 +37,14 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-12-07T08:00:26+00:00",
-      "views": 4017770
+      "views": 4046638
     },
     {
       "id": "kRMcimuuk0Q",
       "title": "Love is a skill, not a feeling | Alain de Botton: Full Interview",
       "channel": "Big Think",
       "viewsText": "and 2 more",
-      "uploadedText": "1.9M",
+      "uploadedText": "2M",
       "duration": "58:13",
       "durationSeconds": 3493,
       "thumbnail": "https://i.ytimg.com/vi/kRMcimuuk0Q/hqdefault.jpg",
@@ -54,7 +54,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-02-27T14:01:15+00:00",
-      "views": 1997919
+      "views": 2002112
     },
     {
       "id": "22_zSzhsjcw",
@@ -71,7 +71,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-03-25T06:45:35+00:00",
-      "views": 13361
+      "views": 13365
     },
     {
       "id": "BJLCvKX7-KI",
@@ -88,13 +88,13 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-11-04T12:00:39+00:00",
-      "views": 137655
+      "views": 137982
     },
     {
       "id": "q-wymbhVvhQ",
       "title": "Esther Perel says this is the \"fundamental midlife question\"",
       "channel": "Wild Card with Rachel Martin and 2 more",
-      "viewsText": "198K",
+      "viewsText": "199K",
       "uploadedText": "2mo ago",
       "duration": "57:46",
       "durationSeconds": 3466,
@@ -105,7 +105,24 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-10-29T09:00:27+00:00",
-      "views": 198322
+      "views": 199468
+    },
+    {
+      "id": "FTMffua-MGw",
+      "title": "New Year's Eve Meditation 2027 | Quantum Leap Into Your Dream Life",
+      "channel": "Meditation Channel",
+      "viewsText": "26K",
+      "uploadedText": "3d ago",
+      "duration": "16:21",
+      "durationSeconds": 981,
+      "thumbnail": "https://i.ytimg.com/vi/FTMffua-MGw/hqdefault.jpg",
+      "position": 7,
+      "moods": [
+        "music"
+      ],
+      "firstSeen": "2027-01-01T15:30:44.656Z",
+      "publishedAt": "2026-12-29T14:00:16+00:00",
+      "views": 26471
     }
   ]
 }
