@@ -2,7 +2,7 @@
   "playlistId": "PLSrxG97z8ZCs",
   "title": "Podcast Bia&Me",
   "url": "https://www.youtube.com/playlist?list=PLSrxG97z8ZCs",
-  "updatedAt": "2027-01-01T18:43:56.364Z",
+  "updatedAt": "2027-01-02T14:12:51.078Z",
   "count": 7,
   "videos": [
     {
@@ -20,7 +20,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2011-01-03T19:09:56+00:00",
-      "views": 25636540
+      "views": 25638921
     },
     {
       "id": "9UfsMYCzwuQ",
@@ -37,7 +37,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-12-07T08:00:26+00:00",
-      "views": 4051737
+      "views": 4077527
     },
     {
       "id": "kRMcimuuk0Q",
@@ -54,7 +54,7 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-02-27T14:01:15+00:00",
-      "views": 2002763
+      "views": 2006619
     },
     {
       "id": "22_zSzhsjcw",
@@ -71,13 +71,13 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-03-25T06:45:35+00:00",
-      "views": 13368
+      "views": 13373
     },
     {
       "id": "BJLCvKX7-KI",
       "title": "Esther Perel: If You Think Dating is Broken, Watch This",
       "channel": "Maria Sharapova and Esther Perel",
-      "viewsText": "137K",
+      "viewsText": "138K",
       "uploadedText": "1mo ago",
       "duration": "1:01:16",
       "durationSeconds": 3676,
@@ -88,13 +88,13 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-11-04T12:00:39+00:00",
-      "views": 137996
+      "views": 138309
     },
     {
       "id": "q-wymbhVvhQ",
       "title": "Esther Perel says this is the \"fundamental midlife question\"",
       "channel": "Wild Card with Rachel Martin and 2 more",
-      "viewsText": "199K",
+      "viewsText": "200K",
       "uploadedText": "2mo ago",
       "duration": "57:46",
       "durationSeconds": 3466,
@@ -105,14 +105,14 @@
       ],
       "firstSeen": "2020-01-01T00:00:00.000Z",
       "publishedAt": "2026-10-29T09:00:27+00:00",
-      "views": 199481
+      "views": 200483
     },
     {
       "id": "FTMffua-MGw",
       "title": "New Year's Eve Meditation 2027 | Quantum Leap Into Your Dream Life",
       "channel": "Meditation Channel",
-      "viewsText": "26K",
-      "uploadedText": "3d ago",
+      "viewsText": "27K",
+      "uploadedText": "4d ago",
       "duration": "16:21",
       "durationSeconds": 981,
       "thumbnail": "https://i.ytimg.com/vi/FTMffua-MGw/hqdefault.jpg",
@@ -122,7 +122,7 @@
       ],
       "firstSeen": "2027-01-01T15:30:44.656Z",
       "publishedAt": "2026-12-29T14:00:16+00:00",
-      "views": 26922
+      "views": 27948
     }
   ]
 }
